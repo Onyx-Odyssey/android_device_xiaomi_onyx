@@ -2994,11 +2994,11 @@
     <!-- end CarrierConfigResCommon_Sys res/xml/vendor.xml -->
     <!-- start CarrierConfig res/xml/vendor_miui.xml -->
     <carrier_config>
-        <boolean name="carrier_volte_available_bool" value="false" />
+        <boolean name="carrier_volte_available_bool" value="true" />
         <boolean name="carrier_vt_available_bool" value="false" />
         <boolean name="config_enable_vt_with_mobile_data_off" value="true" />
         <boolean name="ignore_data_enabled_changed_for_video_calls" value="true" />
-        <boolean name="carrier_wfc_ims_available_bool" value="false" />
+        <boolean name="carrier_wfc_ims_available_bool" value="true" />
         <boolean name="editable_wfc_mode_bool" value="true" />
         <boolean name="allow_adding_apns_bool" value="true" />
         <boolean name="config_power_center_5g_save_mode" value="true" />
