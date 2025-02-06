@@ -7,6 +7,7 @@ media.stagefright.audio.deep=true
 
 # Bluetooth
 bluetooth.auto_connect_profiles.enabled=true
+bluetooth.core.le.max_number_of_concurrent_connections=10
 bluetooth.device_id.product_id=0x1200
 bluetooth.device_id.vendor_id=0x038F
 bluetooth.profile.a2dp.source.enabled=true
