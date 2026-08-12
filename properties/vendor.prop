@@ -1,7 +1,7 @@
 # Audio
 aaudio.hw_burst_min_usec=2000
 aaudio.mmap_exclusive_policy=1
-ro.audio.flinger_standbytime_ms=2000
+ro.audio.flinger_standbytime_ms=300
 ro.audio.monitorRotation=true
 ro.audio.spatializer_enabled=true
 ro.vendor.audio.btsamplerate.adaptive=true
