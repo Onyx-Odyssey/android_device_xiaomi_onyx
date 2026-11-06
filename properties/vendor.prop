@@ -36,7 +36,6 @@ bluetooth.profile.asha.central.enabled=true
 persist.bluetooth.a2dp_offload.cap=sbc-aac-aptx-aptxhd-ldac-lhdc-mihc
 persist.bluetooth.a2dp_offload.disabled=false
 persist.bluetooth.leaudio_offload.disabled=false
-persist.sys.fflag.override.settings_bluetooth_hearing_aid=false
 persist.vendor.qcom.bluetooth.aptxadaptiver2_1_support=true
 persist.vendor.qti.btadvaudio.target.support.xpan=true
 ro.bluetooth.a2dp_offload.supported=true
@@ -73,9 +72,6 @@ persist.vendor.fingerprint.sensor_location=640|2518|105
 ro.vendor.qti.cgroup_follow.enable=true
 persist.vendor.qti.inputopts.enable=true
 persist.vendor.qti.inputopts.movetouchslop=0.6
-
-# FUSE
-persist.sys.fuse.passthrough.enable=true
 
 # Gatekeeper
 vendor.gatekeeper.disable_spu=true
@@ -164,8 +160,6 @@ vendor.gralloc.use_dma_buf_heaps=1
 persist.dbg.volte_avail_ovr=1
 persist.dbg.vt_avail_ovr=1
 persist.dbg.wfc_avail_ovr=1
-persist.sys.phh.ims.caf=true
-persist.sys.strictmode.disable=true
 persist.vendor.radio.5g=3
 persist.vendor.radio.5g_mode_pref=3
 persist.vendor.radio.calls.on.ims=1
@@ -226,9 +220,6 @@ persist.vendor.sensors.debug.hal=0
 ro.vendor.sensors.xiaomi.double_tap=true
 ro.vendor.sensors.xiaomi.single_tap=true
 ro.vendor.sensors.xiaomi.udfps=true
-
-# Shutdown
-sys.vendor.shutdown.waittime=500
 
 # SSR
 ro.vendor.vm.ssr.enable=false
