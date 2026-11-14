@@ -274,4 +274,6 @@ persist.log.tag.RequestManager=W
 persist.log.tag.SDM=S
 persist.log.tag.vendor.qti.hardware.display.composer-service=S
 persist.log.tag.StatsLog=S
+persist.log.tag.QC2Buf=W
+persist.log.tag.QC2V4l2Codec=E
 

@@ -81,3 +81,4 @@ persist.log.tag.PipelineWatcher=S
 persist.log.tag.SensorService=S
 persist.log.tag.vendor.qti.vibratorOL=S
 persist.log.tag.minksocket=S
+log.tag.CHIUSECASE=ERROR
