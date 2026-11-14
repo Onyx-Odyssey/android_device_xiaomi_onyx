@@ -8,3 +8,5 @@ dontaudit {
     vendor_timeservice_app
 } default_prop:file read;
 dontaudit hal_wifi_default persist_vendor_debug_wifi_prop:file read;
+dontaudit hal_fingerprint_default rootfs:dir read;
+dontaudit hal_audio_default sysfs:dir read;
