@@ -199,6 +199,12 @@
          Note: this is conditional on the device supporting dual concurrent STAs. -->
     <bool translatable="false" name="config_wifiMultiStaRestrictedConcurrencyEnabled">true</bool>
 
+    <!-- Enable Make-Before-Break Wifi network switching -->
+    <bool name="config_wifiMultiStaNetworkSwitchingMakeBeforeBreakEnabled" translatable="false">true</bool>
+
+    <!-- Enable concurrent local-only (peer-to-peer) + internet connectivity -->
+    <bool name="config_wifiMultiStaLocalOnlyConcurrencyEnabled" translatable="false">true</bool>
+
     <!-- Boolean indicating whether to disable firmware roaming when the device goes into idle mode.
          true: firmware roaming will be disabled when the device goes into idle mode, and then
                re-activated when the device exits idle mode.
