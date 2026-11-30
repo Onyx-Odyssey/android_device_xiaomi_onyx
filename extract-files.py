@@ -569,6 +569,12 @@ blob_fixups: blob_fixups_user_type = {
         .replace_needed('android.media.audio.common.types-V4-ndk.so', 'android.media.audio.common.types-V3-ndk.so')
         .replace_needed('android.hardware.audio.effect-V2-ndk.so', 'android.hardware.audio.effect-V3-ndk.so'),
 
+    'vendor/lib64/hw/libaudiocorehal.qti.so': blob_fixup()
+        .binary_regex_replace(
+            rb'\x00ro\.miui\.build\.region\x00',
+            b'\x00ro.vendor.miui.zones\x00',
+        ),
+
     'vendor/lib64/hw/libaudioeffecthal.qti.so': blob_fixup()
         .replace_needed(
             'android.media.audio.common.types-V6-ndk.so',

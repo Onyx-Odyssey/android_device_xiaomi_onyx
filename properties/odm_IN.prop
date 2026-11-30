@@ -2,3 +2,4 @@ bluetooth.device.default_name=POCO F7
 ro.product.odm.model=25053PC47I
 ro.product.odm.name=onyx_in
 vendor.usb.product_string=POCO F7
+ro.vendor.miui.zones=global
