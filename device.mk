@@ -171,6 +171,9 @@ PRODUCT_SYSTEM_PROPERTIES += \
     dalvik.vm.systemservercompilerfilter=speed \
     dalvik.vm.systemuicompilerfilter=speed
 
+PRODUCT_DEXPREOPT_SPEED_APPS += \
+    Settings
+
 # Runtime / Kernel
 PRODUCT_ENABLE_UFFD_GC := true
 
