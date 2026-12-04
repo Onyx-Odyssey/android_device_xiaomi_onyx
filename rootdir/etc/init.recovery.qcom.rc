@@ -50,6 +50,7 @@ on fs
     start touch_report
 
 on property:dev.mnt.blk.firmware=*
+    wait /sys/kernel/boot_adsp/boot
     write /sys/kernel/boot_adsp/boot 1
 
 service touch_report /vendor/bin/touch_report_debug

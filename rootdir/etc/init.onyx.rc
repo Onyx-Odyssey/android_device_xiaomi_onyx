@@ -15,6 +15,9 @@ on init
     # Initial uhid
     chmod 0666 /dev/uhid
 
+    # Use FQ-CoDel queue discipline to curb bufferbloat
+    write /proc/sys/net/core/default_qdisc fq_codel
+
 on early-boot
     # Modem
     mkdir /data/vendor/modem 0777 root root
