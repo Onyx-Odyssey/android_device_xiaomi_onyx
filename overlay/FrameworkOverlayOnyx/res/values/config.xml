@@ -816,4 +816,11 @@
 
     <!-- Divisor PowerInsight applies to the battery current reading it samples. -->
     <integer name="config_powerInsightCurrentDivisor">-1</integer>
+
+    <!-- Allow warmer Night Light intensity matching Pixel linear range -->
+    <integer name="config_nightDisplayColorTemperatureMin">1000</integer>
+
+    <!-- Enable Adaptive Battery and background current drain monitoring -->
+    <bool name="config_smart_battery_available">true</bool>
+    <bool name="config_bg_current_drain_monitor_enabled">true</bool>
 </resources>
