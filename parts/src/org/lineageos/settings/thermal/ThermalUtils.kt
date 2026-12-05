@@ -149,16 +149,20 @@ private constructor(
         @StringRes val label: Int,
     ) {
         // Scenario ids from onyx's own thermald map: 6 NOLIMITS, 5 PHONE,
-        // 15 CAMERA, 18 TGAME, 10 NAVIGATION, 14 VIDEOCHAT, 11 VIDEO.
+        // 15 CAMERA, 18 TGAME, 19 MGAME, 10 NAVIGATION, 14 VIDEOCHAT, 11 VIDEO.
+        // Use 19 (MGAME, matching init.onyx.rc) for DEFAULT/BROWSER instead of 0
+        // (NORMAL): thermal-normal.conf sets Screen-OFF [MONITOR-BAT] targets to 0
+        // and relies on [SIC-BAT] (usb_online), which causes unthrottled charging up
+        // to ~47C when the screen is off without kernel multi-charge support.
         BENCHMARK(0, "6", "thermal.benchmark=", R.string.thermal_benchmark),
-        BROWSER(1, "0", "thermal.browser=", R.string.thermal_browser),
+        BROWSER(1, "19", "thermal.browser=", R.string.thermal_browser),
         CAMERA(2, "15", "thermal.camera=", R.string.thermal_camera),
         DIALER(3, "5", "thermal.dialer=", R.string.thermal_dialer),
         GAMING(4, "18", "thermal.gaming=", R.string.thermal_gaming),
         NAVIGATION(5, "10", "thermal.navigation=", R.string.thermal_navigation),
         VIDEOCALL(6, "14", "thermal.streaming=", R.string.thermal_streaming),
         VIDEO(7, "11", "thermal.video=", R.string.thermal_video),
-        DEFAULT(8, "0", "thermal.default=", R.string.thermal_default),
+        DEFAULT(8, "19", "thermal.default=", R.string.thermal_default),
     }
 
     companion object {

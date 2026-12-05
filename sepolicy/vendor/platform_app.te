@@ -2,8 +2,7 @@
 allow platform_app vendor_sysfs_graphics:dir search;
 allow platform_app vendor_sysfs_graphics:file r_file_perms;
 
-# NotGameTurbo (com.grewal.notgamemode) writes the sysfs_thermal scenario node.
-allow platform_app sysfs_thermal:dir search;
-allow platform_app sysfs_thermal:file rw_file_perms;
-# MLS gates file write on l1 eq l2, so the categorized app subject never matches this s0 node.
-typeattribute sysfs_thermal mlstrustedobject;
+# Block NotGameTurbo (com.grewal.notgamemode) from writing sconfig (mode 0 overheats
+# screen-off charging) without spamming audit logs on its poll loop.
+dontaudit platform_app sysfs_thermal:dir search;
+dontaudit platform_app sysfs_thermal:file rw_file_perms;

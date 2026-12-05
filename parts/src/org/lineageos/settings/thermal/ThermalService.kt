@@ -14,6 +14,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.IBinder
+import android.os.PowerManager
 import org.lineageos.settings.utils.Logging
 
 /** Service to monitor current top (foreground) app and set thermal profile accordingly. */
@@ -75,6 +76,7 @@ class ThermalService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Logging.d(TAG, "Starting service")
+        screenOn = getSystemService(PowerManager::class.java)?.isInteractive ?: true
         runCatching { ActivityTaskManager.getService().registerTaskStackListener(taskListener) }
         registerReceiver(
             intentReceiver,
