@@ -50,6 +50,19 @@ ro.media.xml_variant.profiles=_tuna_v0
 ro.vendor.qti.va_aosp.support=1
 
 # Radio
+persist.data.iwlan.enable=true
+persist.data.iwlan.ipsec.ap=1
+persist.data.iwlan=1
+persist.dbg.ims_volte_enable=1
+persist.dbg.vonr_avail_ovr=1
+persist.radio.calls.on.ims=1
+persist.radio.data_con_rprt=1
+persist.radio.data_ltd_sys_ind=1
+persist.radio.is_vonr_enabled_0=true
+persist.radio.is_vonr_enabled_1=true
+persist.radio.nr_mode=3
+persist.radio.rat_on=combine
+persist.radio.VT_HYBRID_ENABLE=1
 persist.vendor.data.mode=concurrent
 ril.subscription.types=NV,RUIM
 telephony.lteOnCdmaDevice=1
