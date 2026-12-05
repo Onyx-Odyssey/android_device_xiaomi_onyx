@@ -171,6 +171,9 @@ PRODUCT_SYSTEM_PROPERTIES += \
     dalvik.vm.systemservercompilerfilter=speed \
     dalvik.vm.systemuicompilerfilter=speed
 
+# Runtime / Kernel
+PRODUCT_ENABLE_UFFD_GC := true
+
 # Display
 PRODUCT_PACKAGES += \
     android.hardware.graphics.mapper@4.0-impl-qti-display \
@@ -572,3 +575,7 @@ $(call inherit-product, vendor/xiaomi/onyx/onyx-vendor.mk)
 
 # Vendor MiuiCamera
 $(call inherit-product-if-exists, vendor/xiaomi/onyx-leicacamera/onyx-leicacamera-vendor.mk)
+
+# R8
+SYSTEM_OPTIMIZE_JAVA := true
+SYSTEMUI_OPTIMIZE_JAVA := true
