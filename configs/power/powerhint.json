@@ -611,9 +611,137 @@
             ],
             "DefaultIndex": 0,
             "ResetOnInit": true
+        },
+        {
+            "Name": "CPULittleClusterUpRateLimit",
+            "Path": "/sys/devices/system/cpu/cpufreq/policy0/walt/up_rate_limit_us",
+            "Values": [
+                "500",
+                "0"
+            ],
+            "DefaultIndex": 1,
+            "ResetOnInit": true
+        },
+        {
+            "Name": "CPULittleClusterDownRateLimit",
+            "Path": "/sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us",
+            "Values": [
+                "20000",
+                "0"
+            ],
+            "DefaultIndex": 1,
+            "ResetOnInit": true
+        },
+        {
+            "Name": "CPUMidClusterUpRateLimit",
+            "Path": "/sys/devices/system/cpu/cpufreq/policy2/walt/up_rate_limit_us",
+            "Values": [
+                "500",
+                "0"
+            ],
+            "DefaultIndex": 1,
+            "ResetOnInit": true
+        },
+        {
+            "Name": "CPUMidClusterDownRateLimit",
+            "Path": "/sys/devices/system/cpu/cpufreq/policy2/walt/down_rate_limit_us",
+            "Values": [
+                "10000",
+                "0"
+            ],
+            "DefaultIndex": 1,
+            "ResetOnInit": true
+        },
+        {
+            "Name": "CPUGoldClusterUpRateLimit",
+            "Path": "/sys/devices/system/cpu/cpufreq/policy5/walt/up_rate_limit_us",
+            "Values": [
+                "500",
+                "0"
+            ],
+            "DefaultIndex": 1,
+            "ResetOnInit": true
+        },
+        {
+            "Name": "CPUGoldClusterDownRateLimit",
+            "Path": "/sys/devices/system/cpu/cpufreq/policy5/walt/down_rate_limit_us",
+            "Values": [
+                "10000",
+                "0"
+            ],
+            "DefaultIndex": 1,
+            "ResetOnInit": true
+        },
+        {
+            "Name": "CPUPrimeClusterUpRateLimit",
+            "Path": "/sys/devices/system/cpu/cpufreq/policy7/walt/up_rate_limit_us",
+            "Values": [
+                "500",
+                "0"
+            ],
+            "DefaultIndex": 1,
+            "ResetOnInit": true
+        },
+        {
+            "Name": "CPUPrimeClusterDownRateLimit",
+            "Path": "/sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us",
+            "Values": [
+                "5000",
+                "0"
+            ],
+            "DefaultIndex": 1,
+            "ResetOnInit": true
         }
     ],
     "Actions": [
+        {
+            "PowerHint": "INTERACTIVE",
+            "Node": "CPULittleClusterUpRateLimit",
+            "Duration": 0,
+            "Value": "500"
+        },
+        {
+            "PowerHint": "INTERACTIVE",
+            "Node": "CPULittleClusterDownRateLimit",
+            "Duration": 0,
+            "Value": "20000"
+        },
+        {
+            "PowerHint": "INTERACTIVE",
+            "Node": "CPUMidClusterUpRateLimit",
+            "Duration": 0,
+            "Value": "500"
+        },
+        {
+            "PowerHint": "INTERACTIVE",
+            "Node": "CPUMidClusterDownRateLimit",
+            "Duration": 0,
+            "Value": "10000"
+        },
+        {
+            "PowerHint": "INTERACTIVE",
+            "Node": "CPUGoldClusterUpRateLimit",
+            "Duration": 0,
+            "Value": "500"
+        },
+        {
+            "PowerHint": "INTERACTIVE",
+            "Node": "CPUGoldClusterDownRateLimit",
+            "Duration": 0,
+            "Value": "10000"
+        },
+        {
+            "PowerHint": "INTERACTIVE",
+            "Node": "CPUPrimeClusterUpRateLimit",
+            "Duration": 0,
+            "Value": "500"
+        },
+        {
+            "PowerHint": "INTERACTIVE",
+            "Node": "CPUPrimeClusterDownRateLimit",
+            "Duration": 0,
+            "Value": "5000"
+        },
         {
             "PowerHint": "EXPENSIVE_RENDERING",
             "Node": "UclampTAMin",
