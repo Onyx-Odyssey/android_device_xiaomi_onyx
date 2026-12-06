@@ -99,6 +99,31 @@
             "TargetTimeFactor": 1.0,
             "StaleTimeFactor": 15.0,
             "GpuBoost": false
+        },
+        {
+            "Name": "ADPF_LOW_POWER",
+            "PID_On": true,
+            "PID_Po": 3.0,
+            "PID_Pu": 1.5,
+            "PID_I": 0.001,
+            "PID_I_Init": 128,
+            "PID_I_High": 384,
+            "PID_I_Low": -192,
+            "PID_Do": 200.0,
+            "PID_Du": 0.0,
+            "SamplingWindow_P": 1,
+            "SamplingWindow_I": 0,
+            "SamplingWindow_D": 1,
+            "UclampMin_On": true,
+            "UclampMin_Init": 80,
+            "UclampMin_LoadUp": 128,
+            "UclampMin_LoadReset": 128,
+            "UclampMin_High": 256,
+            "UclampMin_Low": 0,
+            "ReportingRateLimitNs": 166666660,
+            "TargetTimeFactor": 1.0,
+            "StaleTimeFactor": 6.0,
+            "GpuBoost": false
         }
     ],
     "Nodes": [
@@ -206,7 +231,8 @@
                 "0:1632000 1:1632000 2:1286400 3:1286400 4:1286400 5:2208000 6:2208000 7:1670400",
                 "0:2016000 1:2016000 2:3014400 3:3014400 4:3014400 5:2803200 6:2803200",
                 "2:1056000 3:1056000 4:1056000",
-                "0:1785600 1:1785600 2:2438400 3:2438400 4:2438400 5:2208000 6:2208000 7:2400000"
+                "0:1785600 1:1785600 2:2438400 3:2438400 4:2438400 5:2208000 6:2208000 7:2400000",
+                "0:1401600 1:1401600 2:1286400 3:1286400 4:1286400 5:1516800 6:1516800 7:1670400"
             ],
             "DefaultIndex": 0,
             "ResetOnInit": true
@@ -692,9 +718,10 @@
             "Path": "/sys/devices/system/cpu/cpufreq/policy0/walt/up_rate_limit_us",
             "Values": [
                 "500",
+                "10000",
                 "0"
             ],
-            "DefaultIndex": 1,
+            "DefaultIndex": 2,
             "ResetOnInit": true
         },
         {
@@ -712,9 +739,10 @@
             "Path": "/sys/devices/system/cpu/cpufreq/policy2/walt/up_rate_limit_us",
             "Values": [
                 "500",
+                "10000",
                 "0"
             ],
-            "DefaultIndex": 1,
+            "DefaultIndex": 2,
             "ResetOnInit": true
         },
         {
@@ -732,9 +760,10 @@
             "Path": "/sys/devices/system/cpu/cpufreq/policy5/walt/up_rate_limit_us",
             "Values": [
                 "500",
+                "10000",
                 "0"
             ],
-            "DefaultIndex": 1,
+            "DefaultIndex": 2,
             "ResetOnInit": true
         },
         {
@@ -752,9 +781,10 @@
             "Path": "/sys/devices/system/cpu/cpufreq/policy7/walt/up_rate_limit_us",
             "Values": [
                 "500",
+                "10000",
                 "0"
             ],
-            "DefaultIndex": 1,
+            "DefaultIndex": 2,
             "ResetOnInit": true
         },
         {
@@ -790,13 +820,25 @@
             "Type": "Property"
         },
         {
+            "Name": "PowerHALAudioState",
+            "Path": "vendor.powerhal.audio",
+            "Values": [
+                "AUDIO_STREAMING_LOW_LATENCY",
+                ""
+            ],
+            "DefaultIndex": 1,
+            "ResetOnInit": true,
+            "Type": "Property"
+        },
+        {
             "Name": "ADPF_SURFACEFLINGER",
             "Paths": [
                 "<AdpfConfig>:SURFACEFLINGER"
             ],
             "Values": [
                 "ADPF_SF",
-                "ADPF_DEFAULT"
+                "ADPF_DEFAULT",
+                "ADPF_LOW_POWER"
             ],
             "DefaultIndex": 0,
             "ResetOnInit": true,
@@ -809,7 +851,8 @@
             ],
             "Values": [
                 "ADPF_HWUI",
-                "ADPF_DEFAULT"
+                "ADPF_DEFAULT",
+                "ADPF_LOW_POWER"
             ],
             "DefaultIndex": 0,
             "ResetOnInit": true,
@@ -822,7 +865,8 @@
             ],
             "Values": [
                 "ADPF_GAME",
-                "ADPF_DEFAULT"
+                "ADPF_DEFAULT",
+                "ADPF_LOW_POWER"
             ],
             "DefaultIndex": 0,
             "ResetOnInit": true,
@@ -837,7 +881,8 @@
                 "<AdpfConfig>:SYSTEM_UI"
             ],
             "Values": [
-                "ADPF_DEFAULT"
+                "ADPF_DEFAULT",
+                "ADPF_LOW_POWER"
             ],
             "DefaultIndex": 0,
             "ResetOnInit": true,
@@ -1812,6 +1857,21 @@
             "Value": "SUSTAINED_PERFORMANCE"
         },
         {
+            "PowerHint": "SUSTAINED_PERFORMANCE",
+            "Type": "MaskHint",
+            "Value": "LAUNCH"
+        },
+        {
+            "PowerHint": "SUSTAINED_PERFORMANCE",
+            "Type": "MaskHint",
+            "Value": "INTERACTION"
+        },
+        {
+            "PowerHint": "SUSTAINED_PERFORMANCE",
+            "Type": "MaskHint",
+            "Value": "EXPENSIVE_RENDERING"
+        },
+        {
             "PowerHint": "GAME",
             "Node": "ADPF_GAME",
             "Duration": 0,
@@ -1834,6 +1894,179 @@
             "Node": "GPUMinFreq",
             "Duration": 0,
             "Value": "362000000"
+        },
+        {
+            "PowerHint": "LOW_POWER",
+            "Node": "ADPF_SURFACEFLINGER",
+            "Duration": 0,
+            "Value": "ADPF_LOW_POWER"
+        },
+        {
+            "PowerHint": "LOW_POWER",
+            "Node": "ADPF_HWUI",
+            "Duration": 0,
+            "Value": "ADPF_LOW_POWER"
+        },
+        {
+            "PowerHint": "LOW_POWER",
+            "Node": "ADPF_GAME",
+            "Duration": 0,
+            "Value": "ADPF_LOW_POWER"
+        },
+        {
+            "PowerHint": "LOW_POWER",
+            "Node": "ADPF_OTHER",
+            "Duration": 0,
+            "Value": "ADPF_LOW_POWER"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Type": "EndHint",
+            "Value": "INTERACTION"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Type": "EndHint",
+            "Value": "DISPLAY_UPDATE_IMMINENT"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Type": "MaskHint",
+            "Value": "INTERACTION"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Type": "MaskHint",
+            "Value": "DISPLAY_UPDATE_IMMINENT"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Type": "MaskHint",
+            "Value": "EXPENSIVE_RENDERING"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Node": "sysKernelMsmPerformanceParametersCpuMaxFreq",
+            "Duration": 0,
+            "Value": "0:1401600 1:1401600 2:1286400 3:1286400 4:1286400 5:1516800 6:1516800 7:1670400"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Node": "CPULittleClusterUpRateLimit",
+            "Duration": 0,
+            "Value": "10000"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Node": "CPUMidClusterUpRateLimit",
+            "Duration": 0,
+            "Value": "10000"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Node": "CPUGoldClusterUpRateLimit",
+            "Duration": 0,
+            "Value": "10000"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Node": "CPUPrimeClusterUpRateLimit",
+            "Duration": 0,
+            "Value": "10000"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Node": "ADPF_SURFACEFLINGER",
+            "Duration": 0,
+            "Value": "ADPF_LOW_POWER"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Node": "ADPF_HWUI",
+            "Duration": 0,
+            "Value": "ADPF_LOW_POWER"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Node": "ADPF_GAME",
+            "Duration": 0,
+            "Value": "ADPF_LOW_POWER"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Node": "ADPF_OTHER",
+            "Duration": 0,
+            "Value": "ADPF_LOW_POWER"
+        },
+        {
+            "PowerHint": "DEVICE_IDLE",
+            "Type": "MaskHint",
+            "Value": "INTERACTION"
+        },
+        {
+            "PowerHint": "DEVICE_IDLE",
+            "Type": "MaskHint",
+            "Value": "DISPLAY_UPDATE_IMMINENT"
+        },
+        {
+            "PowerHint": "DEVICE_IDLE",
+            "Node": "sysKernelMsmPerformanceParametersCpuMaxFreq",
+            "Duration": 0,
+            "Value": "0:1401600 1:1401600 2:1286400 3:1286400 4:1286400 5:1516800 6:1516800 7:1670400"
+        },
+        {
+            "PowerHint": "DEVICE_IDLE",
+            "Node": "CPULittleClusterUpRateLimit",
+            "Duration": 0,
+            "Value": "10000"
+        },
+        {
+            "PowerHint": "DEVICE_IDLE",
+            "Node": "CPUMidClusterUpRateLimit",
+            "Duration": 0,
+            "Value": "10000"
+        },
+        {
+            "PowerHint": "DEVICE_IDLE",
+            "Node": "CPUGoldClusterUpRateLimit",
+            "Duration": 0,
+            "Value": "10000"
+        },
+        {
+            "PowerHint": "DEVICE_IDLE",
+            "Node": "CPUPrimeClusterUpRateLimit",
+            "Duration": 0,
+            "Value": "10000"
+        },
+        {
+            "PowerHint": "DEVICE_IDLE",
+            "Node": "ADPF_SURFACEFLINGER",
+            "Duration": 0,
+            "Value": "ADPF_LOW_POWER"
+        },
+        {
+            "PowerHint": "DEVICE_IDLE",
+            "Node": "ADPF_HWUI",
+            "Duration": 0,
+            "Value": "ADPF_LOW_POWER"
+        },
+        {
+            "PowerHint": "DEVICE_IDLE",
+            "Node": "ADPF_GAME",
+            "Duration": 0,
+            "Value": "ADPF_LOW_POWER"
+        },
+        {
+            "PowerHint": "DEVICE_IDLE",
+            "Node": "ADPF_OTHER",
+            "Duration": 0,
+            "Value": "ADPF_LOW_POWER"
+        },
+        {
+            "PowerHint": "AUDIO_STREAMING_LOW_LATENCY",
+            "Node": "PowerHALAudioState",
+            "Duration": 0,
+            "Value": "AUDIO_STREAMING_LOW_LATENCY"
         }
     ]
 }
