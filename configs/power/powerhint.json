@@ -1,32 +1,107 @@
 {
-  "AdpfConfig": [
-    {
-      "Name": "ADPF_DEFAULT",
-      "PID_On": true,
-      "PID_Po": 5.0,
-      "PID_Pu": 3.0,
-      "PID_I": 0.0,
-      "PID_I_Init": 0,
-      "PID_I_High": 0,
-      "PID_I_Low": 0,
-      "PID_Do": 0.0,
-      "PID_Du": 0.0,
-      "SamplingWindow_P": 1,
-      "SamplingWindow_I": 0,
-      "SamplingWindow_D": 1,
-      "UclampMin_On": true,
-      "UclampMin_Init": 128,
-      "UclampMin_LoadUp": 512,
-      "UclampMin_LoadReset": 128,
-      "UclampMin_High": 512,
-      "UclampMin_Low": 0,
-      "ReportingRateLimitNs": 8333333,
-      "TargetTimeFactor": 1.0,
-      "StaleTimeFactor": 5.0,
-      "GpuBoost": false
-    }
-  ],
-  "Nodes": [
+    "AdpfConfig": [
+        {
+            "Name": "ADPF_DEFAULT",
+            "PID_On": true,
+            "PID_Po": 3.0,
+            "PID_Pu": 1.5,
+            "PID_I": 0.001,
+            "PID_I_Init": 200,
+            "PID_I_High": 512,
+            "PID_I_Low": -120,
+            "PID_Do": 500.0,
+            "PID_Du": 0.0,
+            "SamplingWindow_P": 1,
+            "SamplingWindow_I": 0,
+            "SamplingWindow_D": 1,
+            "UclampMin_On": true,
+            "UclampMin_Init": 128,
+            "UclampMin_LoadUp": 512,
+            "UclampMin_LoadReset": 128,
+            "UclampMin_High": 512,
+            "UclampMin_Low": 0,
+            "ReportingRateLimitNs": 8333333,
+            "TargetTimeFactor": 1.0,
+            "StaleTimeFactor": 10.0,
+            "GpuBoost": false
+        },
+        {
+            "Name": "ADPF_SF",
+            "PID_On": true,
+            "PID_Po": 4.0,
+            "PID_Pu": 2.0,
+            "PID_I": 0.001,
+            "PID_I_Init": 200,
+            "PID_I_High": 512,
+            "PID_I_Low": -120,
+            "PID_Do": 500.0,
+            "PID_Du": 0.0,
+            "SamplingWindow_P": 1,
+            "SamplingWindow_I": 0,
+            "SamplingWindow_D": 1,
+            "UclampMin_On": true,
+            "UclampMin_Init": 160,
+            "UclampMin_LoadUp": 512,
+            "UclampMin_LoadReset": 160,
+            "UclampMin_High": 512,
+            "UclampMin_Low": 0,
+            "ReportingRateLimitNs": 8333333,
+            "TargetTimeFactor": 1.0,
+            "StaleTimeFactor": 10.0,
+            "GpuBoost": false
+        },
+        {
+            "Name": "ADPF_HWUI",
+            "PID_On": true,
+            "PID_Po": 3.0,
+            "PID_Pu": 1.5,
+            "PID_I": 0.001,
+            "PID_I_Init": 200,
+            "PID_I_High": 512,
+            "PID_I_Low": -120,
+            "PID_Do": 500.0,
+            "PID_Du": 0.0,
+            "SamplingWindow_P": 1,
+            "SamplingWindow_I": 0,
+            "SamplingWindow_D": 1,
+            "UclampMin_On": true,
+            "UclampMin_Init": 128,
+            "UclampMin_LoadUp": 512,
+            "UclampMin_LoadReset": 128,
+            "UclampMin_High": 512,
+            "UclampMin_Low": 0,
+            "ReportingRateLimitNs": 8333333,
+            "TargetTimeFactor": 1.0,
+            "StaleTimeFactor": 10.0,
+            "GpuBoost": false
+        },
+        {
+            "Name": "ADPF_GAME",
+            "PID_On": true,
+            "PID_Po": 4.0,
+            "PID_Pu": 2.0,
+            "PID_I": 0.001,
+            "PID_I_Init": 200,
+            "PID_I_High": 640,
+            "PID_I_Low": -120,
+            "PID_Do": 500.0,
+            "PID_Du": 0.0,
+            "SamplingWindow_P": 1,
+            "SamplingWindow_I": 0,
+            "SamplingWindow_D": 1,
+            "UclampMin_On": true,
+            "UclampMin_Init": 256,
+            "UclampMin_LoadUp": 640,
+            "UclampMin_LoadReset": 256,
+            "UclampMin_High": 640,
+            "UclampMin_Low": 0,
+            "ReportingRateLimitNs": 8333333,
+            "TargetTimeFactor": 1.0,
+            "StaleTimeFactor": 15.0,
+            "GpuBoost": false
+        }
+    ],
+    "Nodes": [
         {
             "Name": "sysDevicesSystemCpuCpufreqPolicy0WaltAdaptiveHighFreq",
             "Path": "/sys/devices/system/cpu/cpufreq/policy0/walt/adaptive_high_freq",
@@ -478,11 +553,11 @@
             "Name": "GPUMinFreq",
             "Path": "/sys/class/kgsl/kgsl-3d0/devfreq/min_freq",
             "Values": [
-                "264000000",
                 "510000000",
-                "362000000"
+                "362000000",
+                "264000000"
             ],
-            "DefaultIndex": 0,
+            "DefaultIndex": 2,
             "ResetOnInit": true
         },
         {
@@ -500,12 +575,12 @@
             "Name": "CPUBWMinFreq",
             "Path": "/sys/devices/system/cpu/bus_dcvs/DDR/boost_freq",
             "Values": [
-                "547000",
-                "1555200",
                 "3686400",
-                "1708000"
+                "1708000",
+                "1555200",
+                "547000"
             ],
-            "DefaultIndex": 0,
+            "DefaultIndex": 3,
             "ResetOnInit": true
         },
         {
@@ -713,6 +788,60 @@
             "DefaultIndex": 1,
             "ResetOnInit": true,
             "Type": "Property"
+        },
+        {
+            "Name": "ADPF_SURFACEFLINGER",
+            "Paths": [
+                "<AdpfConfig>:SURFACEFLINGER"
+            ],
+            "Values": [
+                "ADPF_SF",
+                "ADPF_DEFAULT"
+            ],
+            "DefaultIndex": 0,
+            "ResetOnInit": true,
+            "Type": "Event"
+        },
+        {
+            "Name": "ADPF_HWUI",
+            "Paths": [
+                "<AdpfConfig>:HWUI"
+            ],
+            "Values": [
+                "ADPF_HWUI",
+                "ADPF_DEFAULT"
+            ],
+            "DefaultIndex": 0,
+            "ResetOnInit": true,
+            "Type": "Event"
+        },
+        {
+            "Name": "ADPF_GAME",
+            "Paths": [
+                "<AdpfConfig>:GAME"
+            ],
+            "Values": [
+                "ADPF_GAME",
+                "ADPF_DEFAULT"
+            ],
+            "DefaultIndex": 0,
+            "ResetOnInit": true,
+            "Type": "Event"
+        },
+        {
+            "Name": "ADPF_OTHER",
+            "Paths": [
+                "<AdpfConfig>:OTHER",
+                "<AdpfConfig>:APP",
+                "<AdpfConfig>:CHROME",
+                "<AdpfConfig>:SYSTEM_UI"
+            ],
+            "Values": [
+                "ADPF_DEFAULT"
+            ],
+            "DefaultIndex": 0,
+            "ResetOnInit": true,
+            "Type": "Event"
         }
     ],
     "Actions": [
@@ -1681,6 +1810,30 @@
             "Node": "PowerHALMainState",
             "Duration": 0,
             "Value": "SUSTAINED_PERFORMANCE"
+        },
+        {
+            "PowerHint": "GAME",
+            "Node": "ADPF_GAME",
+            "Duration": 0,
+            "Value": "ADPF_GAME"
+        },
+        {
+            "PowerHint": "GAME",
+            "Node": "CPUBWMinFreq",
+            "Duration": 0,
+            "Value": "1555200"
+        },
+        {
+            "PowerHint": "GAME",
+            "Node": "LLCCBWMinFreq",
+            "Duration": 0,
+            "Value": "600000"
+        },
+        {
+            "PowerHint": "GAME",
+            "Node": "GPUMinFreq",
+            "Duration": 0,
+            "Value": "362000000"
         }
     ]
 }
