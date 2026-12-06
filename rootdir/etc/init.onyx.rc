@@ -267,9 +267,6 @@ on property:sys.boot_completed=1
     wait /sys/class/thermal/thermal_message/boot_complete
     write /sys/class/thermal/thermal_message/boot_complete 2
 
-    # Enable PowerHAL hint processing
-    setprop vendor.powerhal.init 1
-
     # MiSyS wrote the watermark templates 0600/2700 (init umask 077, uid
     # camera), which cameraserver cannot read -> watermark dropped.
     start vendor.camera-wmfix
@@ -289,6 +286,9 @@ on property:vendor.post_boot.parsed=1
 
     # Setup foreground cpuset for display composer.
     write /dev/cpuset/foreground/cpus 0-6
+
+    # Enable PowerHAL hint processing after QTI post-boot tuning completes
+    setprop vendor.powerhal.init 1
 
 service vendor.camera-wmfix /vendor/bin/sh /vendor/bin/init.camera.wmfix.sh
     class late_start
