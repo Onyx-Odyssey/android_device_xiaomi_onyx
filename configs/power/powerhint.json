@@ -120,7 +120,7 @@
                 "1211200",
                 "933000"
             ],
-            "DefaultIndex": 0,
+            "DefaultIndex": 1,
             "ResetOnInit": true
         },
         {
@@ -847,7 +847,7 @@
         {
             "PowerHint": "INTERACTION",
             "Node": "sysDevicesSystemCpuBusDcvsLlcc240b7400QcomBwmonLlccMaxFreq",
-            "Value": "933000",
+            "Value": "1211200",
             "Duration": 0
         },
         {
@@ -1635,6 +1635,18 @@
             "Node": "L3MinFreq",
             "Duration": 0,
             "Value": "1209600"
+        },
+        {
+            "PowerHint": "EXPENSIVE_RENDERING",
+            "Node": "sysDevicesSystemCpuBusDcvsLlcc240b7400QcomBwmonLlccMaxFreq",
+            "Duration": 0,
+            "Value": "1211200"
+        },
+        {
+            "PowerHint": "LAUNCH",
+            "Node": "sysDevicesSystemCpuBusDcvsLlcc240b7400QcomBwmonLlccMaxFreq",
+            "Duration": 2000,
+            "Value": "1211200"
         }
     ]
 }
