@@ -83,6 +83,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -285,11 +286,14 @@ private fun CollapsingHeader(
 ) {
     val navigateBackDescription = stringResource(R.string.onyx_navigate_back)
     val progress = collapseProgress.coerceIn(0f, 1f)
+    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
 
     val titleScale = 1f - (0.36f * progress)
-    val subtitleAlpha = (1f - progress).coerceIn(0f, 1f)
+    val subtitleAlpha = (1f - progress * 1.4f).coerceIn(0f, 1f)
 
-    val headerHeight = lerp(160.dp, 104.dp, progress)
+    val expandedHeight = 132.dp + 52.dp * (fontScale - 1f)
+    val collapsedHeight = 72.dp
+    val headerHeight = lerp(expandedHeight, collapsedHeight, progress)
     val headerBottomCorner = lerp(0.dp, ExpressiveShapes.CornerExtraLarge, progress).coerceAtLeast(0.dp)
     val backButtonCorner = lerp(12.dp, 24.dp, progress).coerceAtLeast(0.dp)
 
@@ -305,8 +309,9 @@ private fun CollapsingHeader(
         progress
     )
 
-    val titleXOffset = lerp(0.dp, 56.dp, progress)
-    val titleYOffset = lerp(60.dp, 16.dp, progress)
+    val backButtonTopOffset = lerp(16.dp, 12.dp, progress)
+    val titleXOffset = lerp(0.dp, 60.dp, progress)
+    val titleYOffset = lerp(72.dp, 24.dp, progress)
 
     val backButtonShape: Shape = if (progress >= 0.98f) {
         CircleShape
@@ -332,15 +337,15 @@ private fun CollapsingHeader(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(headerHeight)
                 .statusBarsPadding()
-                .padding(top = 8.dp, start = 16.dp, end = 16.dp)
+                .height(headerHeight)
+                .padding(horizontal = 16.dp)
         ) {
             IconButton(
                 onClick = onBackPressed,
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .padding(top = 8.dp)
+                    .offset(y = backButtonTopOffset)
                     .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                     .background(
                         color = backButtonBgColor,
