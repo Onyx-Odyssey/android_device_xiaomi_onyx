@@ -399,10 +399,11 @@
                 "60",
                 "50",
                 "40",
+                "30",
                 "20",
                 "0"
             ],
-            "DefaultIndex": 4,
+            "DefaultIndex": 5,
             "ResetOnInit": true
         },
         {
@@ -410,11 +411,12 @@
             "Path": "/dev/cpuctl/foreground/cpu.uclamp.min",
             "Values": [
                 "50",
+                "40",
                 "30",
                 "20",
                 "0"
             ],
-            "DefaultIndex": 3,
+            "DefaultIndex": 4,
             "ResetOnInit": true
         },
         {
