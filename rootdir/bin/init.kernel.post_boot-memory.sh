@@ -39,8 +39,8 @@ function configure_zram_parameters() {
 
 	let RamSizeGB="( $MemTotal / 1048576 ) + 1"
 	diskSizeUnit=M
-	# Zram disk - 75%
-	let zRamSizeMB="( $RamSizeGB * 1024 ) * 3 / 4"
+	# Zram disk - 50%
+	let zRamSizeMB="( $RamSizeGB * 1024 ) / 2"
 
 	# use MB avoid 32 bit overflow
 	if [ $zRamSizeMB -gt 6144 ]; then
@@ -165,7 +165,8 @@ function configure_memory_parameters() {
 	# Call configure_min_free_kbytes after
 	configure_min_free_kbytes
 
-	echo 100 > /proc/sys/vm/swappiness
+	echo 60 > /proc/sys/vm/swappiness
+	echo 0 > /proc/sys/vm/page-cluster
 
 	# Disable periodic kcompactd wakeups. We do not use THP, so having many
 	# huge pages is not as necessary.
