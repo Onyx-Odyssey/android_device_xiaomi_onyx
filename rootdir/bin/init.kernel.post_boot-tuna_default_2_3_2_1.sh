@@ -140,6 +140,11 @@ if [ -d /proc/sys/walt ]; then
 	echo 0 > /sys/devices/system/cpu/cpufreq/policy5/walt/pl
 	echo 0 > /sys/devices/system/cpu/cpufreq/policy7/walt/pl
 
+	echo 95 > /sys/devices/system/cpu/cpufreq/policy0/walt/hispeed_load
+	echo 98 > /sys/devices/system/cpu/cpufreq/policy2/walt/hispeed_load
+	echo 98 > /sys/devices/system/cpu/cpufreq/policy5/walt/hispeed_load
+	echo 98 > /sys/devices/system/cpu/cpufreq/policy7/walt/hispeed_load
+
 	echo 614400 > /sys/devices/system/cpu/cpufreq/policy0/walt/rtg_boost_freq
 	echo 787200 > /sys/devices/system/cpu/cpufreq/policy2/walt/rtg_boost_freq
 	echo 787200 > /sys/devices/system/cpu/cpufreq/policy5/walt/rtg_boost_freq
