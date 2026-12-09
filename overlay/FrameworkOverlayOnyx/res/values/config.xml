@@ -439,7 +439,9 @@
          level[n] <= value < level[n+1]  n+1
          level[MAX] <= value             MAX+1 -->
     <integer-array name="config_ambientThresholdLevels">
+        <item>1</item>
         <item>2</item>
+        <item>5</item>
         <item>10</item>
         <item>30</item>
         <item>100</item>
@@ -455,14 +457,16 @@
          the screen brightness is recalculated. See the config_ambientThresholdLevels
          description for how the constraint value is chosen. -->
     <integer-array name="config_ambientBrighteningThresholds">
-        <item>2</item>
-        <item>6</item>
-        <item>10</item>
-        <item>30</item>
-        <item>100</item>
-        <item>400</item>
-        <item>600</item>
-        <item>1000</item>
+        <item>5000</item>
+        <item>3000</item>
+        <item>1500</item>
+        <item>800</item>
+        <item>450</item>
+        <item>300</item>
+        <item>200</item>
+        <item>150</item>
+        <item>150</item>
+        <item>120</item>
     </integer-array>
 
     <!-- Array of hysteresis constraint values for darkening, represented as tenths of a
@@ -473,13 +477,15 @@
          description for how the constraint value is chosen. -->
     <integer-array name="config_ambientDarkeningThresholds">
         <item>800</item>
-        <item>800</item>
-        <item>500</item>
-        <item>500</item>
-        <item>500</item>
-        <item>500</item>
-        <item>500</item>
-        <item>500</item>
+        <item>700</item>
+        <item>600</item>
+        <item>550</item>
+        <item>450</item>
+        <item>350</item>
+        <item>300</item>
+        <item>250</item>
+        <item>200</item>
+        <item>180</item>
     </integer-array>
 
     <!-- Array of screen brightness threshold values. This is used for determining hysteresis
@@ -508,7 +514,7 @@
          than this threshold, it is applied. See the config_screenThresholdLevels description for
          how the constraint value is chosen. -->
     <integer-array name="config_screenBrighteningThresholds">
-        <item>0</item>
+        <item>10</item>
     </integer-array>
 
     <!-- Array of hysteresis constraint values for darkening, represented as tenths of a
@@ -518,7 +524,7 @@
          this threshold, it is applied. See the config_screenThresholdLevels description for how
          the constraint value is chosen. -->
     <integer-array name="config_screenDarkeningThresholds">
-        <item>0</item>
+        <item>20</item>
     </integer-array>
 
     <!-- Boolean indicating if restoring network selection should be skipped -->
