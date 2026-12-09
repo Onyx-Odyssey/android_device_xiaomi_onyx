@@ -282,8 +282,9 @@ on property:persist.sys.device_provisioned=1 && property:sys.boot_completed=1
     write /dev/cpuctl/dex2oat/cpu.uclamp.max 60
 
 on property:vendor.post_boot.parsed=1
-    # Set restricted cpuset to the same CPUs as system-background
-    copy /dev/cpuset/system-background/cpus /dev/cpuset/restricted/cpus
+    # Keep background work on efficiency/mid cores and off big/prime clusters
+    write /dev/cpuset/restricted/cpus 0-1
+    write /dev/cpuset/system-background/cpus 0-3
 
     # Set background cpuset
     write /dev/cpuset/background/cpus 0-1
