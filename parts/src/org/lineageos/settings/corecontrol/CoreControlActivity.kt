@@ -63,9 +63,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -81,13 +84,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
 import org.lineageos.settings.R
+import org.lineageos.settings.kernelmanager.KernelManagerUtils
 import org.lineageos.settings.ui.theme.ExpressiveMotion
 import org.lineageos.settings.ui.theme.ExpressiveShapes
 import org.lineageos.settings.ui.theme.ExpressiveTheme
 import org.lineageos.settings.ui.theme.ExpressiveTypography
 import org.lineageos.settings.ui.theme.expressiveBounceClick
 import org.lineageos.settings.utils.FileUtils
+import org.lineageos.settings.utils.formatFrequencyFromKHz
 
 class CoreControlActivity : PartsComposeActivity() {
 
@@ -159,14 +168,18 @@ fun CoreControlScreen(onBackPressed: () -> Unit) {
             }
         }
     }
+    val coreTelemetry = remember { mutableStateMapOf<Int, Pair<Long?, Int?>>() }
+    var overallUsage by remember { mutableStateOf<Int?>(null) }
+    var cpuTempCelsius by remember { mutableStateOf<Double?>(null) }
+    var isResumed by remember { mutableStateOf(false) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                for (i in 0 until NUM_CORES) {
-                    coreStates[i] = isCoreOnline(i)
-                }
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> isResumed = true
+                Lifecycle.Event.ON_PAUSE -> isResumed = false
+                else -> Unit
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -175,7 +188,45 @@ fun CoreControlScreen(onBackPressed: () -> Unit) {
         }
     }
 
+    LaunchedEffect(isResumed) {
+        if (!isResumed) return@LaunchedEffect
+        var prevSample: KernelManagerUtils.CpuStatSample? = null
+        var firstPass = true
+        while (isActive) {
+            val snapshot = withContext(Dispatchers.IO) {
+                val online = (0 until NUM_CORES).associateWith { isCoreOnline(it) }
+                val newSample = KernelManagerUtils.sampleCpuStats()
+                val usage = newSample?.overallUsageSince(prevSample)
+                val perCore = (0 until NUM_CORES).associateWith { cpu ->
+                    if (online[cpu] == true) {
+                        val freq = KernelManagerUtils.getCoreCurrentFreqKhz(cpu)
+                        val load = newSample?.coreUsageSince(prevSample, cpu)
+                        freq to load
+                    } else {
+                        null to null
+                    }
+                }
+                prevSample = newSample
+                val temp = KernelManagerUtils.getPeakCpuTempCelsius()
+                Triple(online, usage to temp, perCore)
+            }
+            snapshot.first.forEach { (cpu, online) -> coreStates[cpu] = online }
+            snapshot.third.forEach { (cpu, metrics) ->
+                val oldLoad = coreTelemetry[cpu]?.second
+                coreTelemetry[cpu] = metrics.first to (metrics.second ?: if (metrics.first != null) oldLoad else null)
+            }
+            snapshot.second.first?.let { overallUsage = it }
+            cpuTempCelsius = snapshot.second.second
+            delay(if (firstPass) 250L else 2000L)
+            firstPass = false
+        }
+    }
+
     val onlineCount = coreStates.values.count { it }
+    val statusTelemetry = listOfNotNull(
+        overallUsage?.let { "$it% Load" },
+        KernelManagerUtils.formatTempCelsius(cpuTempCelsius),
+    ).joinToString(" · ")
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -234,7 +285,11 @@ fun CoreControlScreen(onBackPressed: () -> Unit) {
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "$onlineCount of $NUM_CORES Cores Active",
+                                text = if (statusTelemetry.isNotEmpty()) {
+                                    "$onlineCount of $NUM_CORES Cores Active · $statusTelemetry"
+                                } else {
+                                    "$onlineCount of $NUM_CORES Cores Active"
+                                },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -288,7 +343,7 @@ fun CoreControlScreen(onBackPressed: () -> Unit) {
                             CoreRowItem(
                                 coreIndex = i,
                                 title = "Core $i",
-                                subtitle = if (!isToggleable) "Always Active" else if (isOnline) "Active" else "Offline",
+                                subtitle = buildCoreSubtitle(isToggleable, isOnline, coreTelemetry[i]),
                                 isOnline = isOnline,
                                 enabled = isToggleable,
                                 onCheckedChange = { desired ->
@@ -346,7 +401,7 @@ fun CoreControlScreen(onBackPressed: () -> Unit) {
                             CoreRowItem(
                                 coreIndex = i,
                                 title = if (i == PRIME_CORE) "Core $i (Prime)" else "Core $i (Big)",
-                                subtitle = if (!isToggleable) "Always Active" else if (isOnline) "Active" else "Offline",
+                                subtitle = buildCoreSubtitle(isToggleable, isOnline, coreTelemetry[i]),
                                 isOnline = isOnline,
                                 enabled = isToggleable,
                                 onCheckedChange = { desired ->
@@ -411,6 +466,19 @@ fun CoreControlScreen(onBackPressed: () -> Unit) {
             }
         }
     }
+}
+
+private fun buildCoreSubtitle(
+    isToggleable: Boolean,
+    isOnline: Boolean,
+    telemetry: Pair<Long?, Int?>?,
+): String {
+    if (!isOnline) return "Offline"
+    val parts = mutableListOf<String>()
+    if (!isToggleable) parts += "Always Active"
+    telemetry?.first?.let { parts += formatFrequencyFromKHz(it.toString()) }
+    telemetry?.second?.let { parts += "$it%" }
+    return if (parts.isEmpty()) "Active" else parts.joinToString(" · ")
 }
 
 @Composable
