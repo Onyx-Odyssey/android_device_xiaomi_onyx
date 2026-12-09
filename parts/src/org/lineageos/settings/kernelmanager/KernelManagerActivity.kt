@@ -87,6 +87,7 @@ import org.lineageos.settings.ui.theme.ExpressiveShapes
 import org.lineageos.settings.ui.theme.ExpressiveTheme
 import org.lineageos.settings.ui.theme.ExpressiveTypography
 import org.lineageos.settings.ui.theme.expressiveBounceClick
+import org.lineageos.settings.utils.formatFrequencyFromKHz
 
 class KernelManagerActivity : PartsComposeActivity() {
     private val viewModel: KernelManagerViewModel by viewModels()
@@ -453,11 +454,7 @@ fun FrequencySelector(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    val displayFreq = try {
-        "${currentFreq.toInt() / 1000} MHz"
-    } catch (e: Exception) {
-        if (currentFreq.isNotEmpty()) currentFreq else "Unknown"
-    }
+    val displayFreq = formatFrequencyFromKHz(currentFreq, emptyFallback = "Unknown")
 
     ExposedDropdownMenuBox(
         expanded = expanded,
@@ -486,11 +483,7 @@ fun FrequencySelector(
             modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
         ) {
             availableFreqs.forEach { freq ->
-                val freqDisplay = try {
-                    "${freq.toInt() / 1000} MHz"
-                } catch (e: Exception) {
-                    freq
-                }
+                val freqDisplay = formatFrequencyFromKHz(freq)
                 DropdownMenuItem(
                     text = {
                         Text(

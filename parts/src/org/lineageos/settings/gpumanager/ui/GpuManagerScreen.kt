@@ -86,6 +86,7 @@ import org.lineageos.settings.ui.theme.ExpressiveMotion
 import org.lineageos.settings.ui.theme.ExpressiveShapes
 import org.lineageos.settings.ui.theme.ExpressiveTypography
 import org.lineageos.settings.ui.theme.expressiveBounceClick
+import org.lineageos.settings.utils.formatFrequencyFromHz
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -337,7 +338,7 @@ fun GpuInfoCard(
                 InfoColumn(stringResource(R.string.gpu_temp_title), "$temp°C")
                 InfoColumn(
                     stringResource(R.string.gpu_current_freq_title),
-                    if (freq != "0" && freq.isNotEmpty()) "${try { freq.toLong() / 1000000 } catch(e:Exception) { freq }} MHz" else "Offline"
+                    if (freq != "0" && freq.isNotEmpty()) formatFrequencyFromHz(freq) else "Offline"
                 )
             }
         }
@@ -446,11 +447,7 @@ fun GpuFreqSelector(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    val displayFreq = try {
-        "${currentFreq.toLong() / 1000000} MHz"
-    } catch (e: Exception) {
-        if (currentFreq.isNotEmpty()) currentFreq else "Unknown"
-    }
+    val displayFreq = formatFrequencyFromHz(currentFreq, emptyFallback = "Unknown")
 
     ExposedDropdownMenuBox(
         expanded = expanded,
@@ -477,11 +474,7 @@ fun GpuFreqSelector(
             modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
         ) {
             options.forEach { freq ->
-                val freqDisplay = try {
-                    "${freq.toLong() / 1000000} MHz"
-                } catch (e: Exception) {
-                    freq
-                }
+                val freqDisplay = formatFrequencyFromHz(freq)
                 DropdownMenuItem(
                     text = {
                         Text(
