@@ -75,6 +75,7 @@ persist.debug.wfd.enable=1
 
 # Log
 persist.log.tag.AdrenoVK-0=S
+persist.log.tag.BackgroundInstallControlService=W
 persist.log.tag.Gralloc4=S
 persist.log.tag.PipelineWatcher=S
 persist.log.tag.SensorService=S
