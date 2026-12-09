@@ -100,7 +100,7 @@ class KernelManagerActivity : PartsComposeActivity() {
             ExpressiveTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.surface
+                    color = MaterialTheme.colorScheme.surfaceContainer
                 ) {
                     KernelManagerScreen(
                         viewModel = viewModel,
@@ -148,8 +148,8 @@ fun KernelManagerScreen(
                 },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.largeTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                 )
             )
         },
@@ -182,7 +182,7 @@ fun KernelManagerScreen(
                 )
             }
         },
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surfaceContainer
     ) { paddingValues ->
         LazyColumn(
             modifier = Modifier
@@ -285,7 +285,7 @@ fun GovernorSelectionCard(
     var expanded by remember { mutableStateOf(false) }
 
     val containerColor by animateColorAsState(
-        targetValue = if (expanded) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer,
+        targetValue = if (expanded) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceBright,
         animationSpec = ExpressiveMotion.effectsDefault(),
         label = "govColor"
     )
@@ -399,7 +399,7 @@ fun FrequencyClusterCard(
             .animateContentSize(ExpressiveMotion.spatialDefault()),
         shape = ExpressiveShapes.ShapeExtraLarge,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
+            containerColor = MaterialTheme.colorScheme.surfaceBright
         )
     ) {
         Column(
@@ -511,7 +511,7 @@ fun SwitchCard(
     onCheckedChange: (Boolean) -> Unit
 ) {
     val backgroundColor by animateColorAsState(
-        targetValue = if (checked) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer,
+        targetValue = if (checked) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceBright,
         animationSpec = ExpressiveMotion.effectsDefault(),
         label = "switchBg"
     )

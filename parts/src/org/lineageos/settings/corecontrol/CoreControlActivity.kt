@@ -197,12 +197,12 @@ fun CoreControlScreen(onBackPressed: () -> Unit) {
                 },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.largeTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                 )
             )
         },
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surfaceContainer
     ) { paddingValues ->
         LazyColumn(
             modifier = Modifier
@@ -217,7 +217,7 @@ fun CoreControlScreen(onBackPressed: () -> Unit) {
                         .fillMaxWidth()
                         .expressiveBounceClick(),
                     shape = ExpressiveShapes.ShapeExtraLarge,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
                 ) {
                     Row(
                         modifier = Modifier
@@ -279,7 +279,7 @@ fun CoreControlScreen(onBackPressed: () -> Unit) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = ExpressiveShapes.ShapeExtraLarge,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
                 ) {
                     Column {
                         for (i in 0 until LITTLE_CORES) {
@@ -337,7 +337,7 @@ fun CoreControlScreen(onBackPressed: () -> Unit) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = ExpressiveShapes.ShapeExtraLarge,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
                 ) {
                     Column {
                         for (i in LITTLE_CORES..PRIME_CORE) {
@@ -388,7 +388,7 @@ fun CoreControlScreen(onBackPressed: () -> Unit) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = ExpressiveShapes.ShapeLarge,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
                 ) {
                     Row(
                         modifier = Modifier.padding(16.dp),

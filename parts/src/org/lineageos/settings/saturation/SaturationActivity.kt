@@ -230,12 +230,12 @@ private fun SaturationScreen(
                 },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.largeTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                 )
             )
         },
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -259,7 +259,7 @@ private fun SaturationScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = ExpressiveShapes.ShapeExtraLarge,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
                 ) {
                     Column(modifier = Modifier.padding(20.dp)) {
                         Row(
@@ -335,7 +335,7 @@ private fun SaturationScreen(
                                     label = { Text(presetName, style = MaterialTheme.typography.labelSmall) },
                                     shape = ExpressiveShapes.ShapeSmall,
                                     colors = AssistChipDefaults.assistChipColors(
-                                        containerColor = if (value == presetVal) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                                        containerColor = if (value == presetVal) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
                                         labelColor = if (value == presetVal) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface
                                     )
                                 )
@@ -366,7 +366,7 @@ private fun SaturationScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = ExpressiveShapes.ShapeLarge,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
                 ) {
                     Row(
                         modifier = Modifier.padding(16.dp),
@@ -401,7 +401,7 @@ private fun PreviewCarousel(
         modifier = Modifier
             .fillMaxWidth()
             .expressiveBounceClick(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright),
         shape = ExpressiveShapes.ShapeExtraLarge,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {

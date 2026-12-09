@@ -201,7 +201,7 @@ fun OnyxDashboard(onBackPressed: () -> Unit) {
                     onBackPressed = onBackPressed
                 )
             },
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.surfaceContainer
         ) { padding ->
             Column(
                 modifier = Modifier
@@ -305,7 +305,7 @@ private fun CollapsingHeader(
     val backButtonCorner = lerp(12.dp, 24.dp, progress).coerceAtLeast(0.dp)
 
     val backButtonBgColor = androidx.compose.ui.graphics.lerp(
-        MaterialTheme.colorScheme.surfaceContainerHighest,
+        MaterialTheme.colorScheme.surfaceBright,
         MaterialTheme.colorScheme.primary,
         progress
     )
@@ -327,8 +327,8 @@ private fun CollapsingHeader(
     }
 
     val headerContainerColor = androidx.compose.ui.graphics.lerp(
-        MaterialTheme.colorScheme.surface,
         MaterialTheme.colorScheme.surfaceContainer,
+        MaterialTheme.colorScheme.surfaceContainerHigh,
         progress
     )
 
@@ -423,7 +423,10 @@ fun HeroBanner(scrollValue: Int = 0) {
             .height(160.dp)
             .expressiveBounceClick(),
         shape = ExpressiveShapes.ShapeExtraLarge,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Box(
@@ -439,7 +442,7 @@ fun HeroBanner(scrollValue: Int = 0) {
                     }
             ) {
                 Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.12f),
                     shape = ExpressiveShapes.ShapeSmall
                 ) {
                     Row(
@@ -450,7 +453,7 @@ fun HeroBanner(scrollValue: Int = 0) {
                             modifier = Modifier
                                 .size(6.dp)
                                 .background(
-                                    color = MaterialTheme.colorScheme.tertiary,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                                     shape = CircleShape
                                 )
                         )
@@ -461,7 +464,7 @@ fun HeroBanner(scrollValue: Int = 0) {
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Bold
                             ),
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
@@ -470,7 +473,7 @@ fun HeroBanner(scrollValue: Int = 0) {
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Bold
                             ),
-                            color = MaterialTheme.colorScheme.tertiary
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                         )
                     }
                 }
@@ -480,7 +483,7 @@ fun HeroBanner(scrollValue: Int = 0) {
                 Text(
                     text = supportedDeviceName ?: stringResource(R.string.onyx_supported_devices),
                     style = ExpressiveTypography.TitleLargeEmphasized,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -490,7 +493,7 @@ fun HeroBanner(scrollValue: Int = 0) {
                 Text(
                     text = stringResource(R.string.onyx_system_performance_optimized),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                 )
             }
 
@@ -505,7 +508,7 @@ fun HeroBanner(scrollValue: Int = 0) {
                         translationY = parallaxOffset
                     }
                     .padding(16.dp),
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
     }
@@ -519,11 +522,7 @@ fun GroupedFeatureCard(
     stretchHeight: Boolean = false
 ) {
     val isGrouped = features.size > 1
-    val cardBgColor = if (isGrouped) {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
+    val cardBgColor = MaterialTheme.colorScheme.surfaceBright
 
     Card(
         modifier = modifier
@@ -610,7 +609,7 @@ fun CarouselFeatureItem(
                 role = Role.Button
             },
         shape = ExpressiveShapes.ShapeExtraLarge,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(

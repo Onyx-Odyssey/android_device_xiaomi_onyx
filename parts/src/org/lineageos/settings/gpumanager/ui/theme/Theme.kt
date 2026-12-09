@@ -46,7 +46,7 @@ fun GpuTheme(
         SideEffect {
             val window = (view.context as? Activity)?.window
             window?.let {
-                it.statusBarColor = colorScheme.surface.toArgb()
+                it.statusBarColor = colorScheme.surfaceContainer.toArgb()
                 WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = !darkTheme
             }
         }

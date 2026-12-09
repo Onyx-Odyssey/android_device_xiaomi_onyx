@@ -61,7 +61,7 @@ fun AppThermalItem(
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
         shape = ExpressiveShapes.ShapeLarge,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(

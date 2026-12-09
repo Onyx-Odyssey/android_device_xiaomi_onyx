@@ -44,7 +44,7 @@ class ThermalComposeActivity : PartsComposeActivity() {
             ExpressiveTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.surface
+                    color = MaterialTheme.colorScheme.surfaceContainer
                 ) {
                     val viewModel: ThermalViewModel = viewModel(
                         factory = ThermalViewModelFactory(

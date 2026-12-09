@@ -132,8 +132,8 @@ fun GpuManagerScreen(
                 },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.largeTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                 )
             )
         },
@@ -166,7 +166,7 @@ fun GpuManagerScreen(
                 )
             }
         },
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surfaceContainer
     ) { paddingValues ->
         LazyColumn(
             modifier = Modifier
@@ -285,7 +285,7 @@ fun GpuInfoCard(
             .expressiveBounceClick(),
         shape = ExpressiveShapes.ShapeExtraLarge,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = MaterialTheme.colorScheme.surfaceBright,
             contentColor = MaterialTheme.colorScheme.onSurface
         )
     ) {
@@ -393,7 +393,7 @@ fun GpuFrequenciesCard(
             .fillMaxWidth()
             .animateContentSize(ExpressiveMotion.spatialDefault()),
         shape = ExpressiveShapes.ShapeExtraLarge,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -502,7 +502,7 @@ fun GpuSwitchPreference(
     onCheckedChange: (Boolean) -> Unit
 ) {
     val backgroundColor by animateColorAsState(
-        targetValue = if (checked) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer,
+        targetValue = if (checked) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceBright,
         animationSpec = ExpressiveMotion.effectsDefault(),
         label = "switchBg"
     )
@@ -560,7 +560,7 @@ fun InfoItem(title: String, value: String, summary: String) {
             .fillMaxWidth()
             .expressiveBounceClick(),
         shape = ExpressiveShapes.ShapeExtraLarge,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(

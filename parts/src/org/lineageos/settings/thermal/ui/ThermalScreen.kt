@@ -115,12 +115,12 @@ fun ThermalScreen(
                 },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.largeTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                 )
             )
         },
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surfaceContainer
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -133,7 +133,7 @@ fun ThermalScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp)
                     .expressiveBounceClick(),
                 shape = ExpressiveShapes.ShapeExtraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
             ) {
                 Row(
                     modifier = Modifier
@@ -334,7 +334,7 @@ fun M3ExpressiveSearchBox(
         targetValue = if (isFocused)
             MaterialTheme.colorScheme.surfaceContainerHighest
         else
-            MaterialTheme.colorScheme.surfaceContainerHigh,
+            MaterialTheme.colorScheme.surfaceBright,
         animationSpec = ExpressiveMotion.effectsFast(),
         label = "search_color"
     )

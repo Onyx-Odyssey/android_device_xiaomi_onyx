@@ -101,12 +101,12 @@ fun ClearSpeakerScreen(
                 },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.largeTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                 )
             )
         },
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surfaceContainer
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -149,7 +149,7 @@ fun ClearSpeakerScreen(
                 )
 
                 val fabBgColor by animateColorAsState(
-                    targetValue = if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
+                    targetValue = if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceBright,
                     animationSpec = ExpressiveMotion.effectsDefault(),
                     label = "fab_bg_color"
                 )
@@ -193,7 +193,7 @@ fun ClearSpeakerScreen(
 
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
+                    containerColor = MaterialTheme.colorScheme.surfaceBright
                 ),
                 shape = ExpressiveShapes.ShapeLarge,
                 modifier = Modifier.fillMaxWidth()
