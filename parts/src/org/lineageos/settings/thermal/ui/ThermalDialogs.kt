@@ -39,3 +39,38 @@ fun ResetConfirmationDialog(
         }
     )
 }
+
+/** Confirmation dialog naming the target app before enabling the unlimited Benchmark profile. */
+@Composable
+fun BenchmarkConfirmationDialog(
+    appLabel: String,
+    packageName: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(text = stringResource(R.string.thermal_benchmark_confirm_title))
+        },
+        text = {
+            Text(
+                text = stringResource(
+                    R.string.thermal_benchmark_confirm_summary,
+                    appLabel,
+                    packageName
+                )
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(text = stringResource(android.R.string.ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(android.R.string.cancel))
+            }
+        }
+    )
+}
