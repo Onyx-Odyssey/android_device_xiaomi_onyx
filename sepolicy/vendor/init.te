@@ -8,6 +8,7 @@ set_prop(vendor_init, vendor_radio_prop)
 set_prop(vendor_init, vendor_ssr_prop)
 set_prop(vendor_init, vendor_thermal_normal_prop)
 set_prop(vendor_init, vendor_touchfeature_prop)
+set_prop(vendor_init, vendor_touch_hostprocess_prop)
 
 allow vendor_init cgroup:file { getattr read write };
 allow vendor_init device:chr_file getattr;
@@ -25,3 +26,7 @@ allow init vendor_sysfs_graphics:file rw_file_perms;
 
 # Let system init unmount the SPU partition during shutdown.
 allow init vendor_spunvm_file:filesystem unmount;
+
+# Suppress benign boot probes against /mnt/rescue and system wifi properties
+dontaudit vendor_init cache_file:dir getattr;
+dontaudit vendor_init wifi_prop:property_service set;

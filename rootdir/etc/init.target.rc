@@ -114,6 +114,9 @@ on early-boot
 on boot
     write /dev/cpuset/audio-app/cpus 0-1
 
+    # Disable touch palm sensor filtering for AOSP edge handling
+    write /sys/devices/virtual/touch/touch_dev/palm_sensor 0
+
     mkdir /dev/cpuset/surfaceflinger
     write /dev/cpuset/surfaceflinger/cpus 2-7
     write /dev/cpuset/surfaceflinger/mems 0

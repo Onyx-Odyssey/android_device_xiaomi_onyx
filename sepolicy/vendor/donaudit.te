@@ -1,1 +1,2 @@
 dontaudit untrusted_app ashmem_device:chr_file open;
+dontaudit appdomain vendor_hal_qspmhal_service:service_manager find;
