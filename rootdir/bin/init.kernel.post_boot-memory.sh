@@ -106,6 +106,10 @@ function configure_thp()
 	## Goal is to allow all allocations to use THP whilst minimizing allocaiton delays
 	# Allow all eligibe page faults to use THP
 	echo always > /sys/kernel/mm/transparent_hugepage/enabled
+	# Enable 64 KiB mTHP to coalesce 4 KiB pages into ARM64 CONT-PTE blocks
+	if [ -f /sys/kernel/mm/transparent_hugepage/hugepages-64kB/enabled ]; then
+		echo always > /sys/kernel/mm/transparent_hugepage/hugepages-64kB/enabled
+	fi
 	# Prevent page faults on THP-elgible VMAs from causing reclaim or compaction
 	echo never > /sys/kernel/mm/transparent_hugepage/defrag
 
