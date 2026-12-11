@@ -458,7 +458,7 @@ fun GpuFreqSelector(
             if (!expanded) scope.launch { haptic.tick() }
             expanded = it
         },
-        modifier = modifier.squishable(enabled = true, scaleDown = 0.985f)
+        modifier = modifier
     ) {
         OutlinedTextField(
             value = displayFreq,

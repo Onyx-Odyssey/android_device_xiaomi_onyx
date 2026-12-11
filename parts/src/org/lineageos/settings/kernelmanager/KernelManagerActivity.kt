@@ -429,7 +429,6 @@ fun GovernorSelectionCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .squishable(enabled = true, scaleDown = 0.985f)
             .animateContentSize(ExpressiveMotion.spatialDefault()),
         shape = ExpressiveShapes.ShapeExtraLarge,
         colors = CardDefaults.cardColors(containerColor = containerColor)
@@ -613,7 +612,7 @@ fun FrequencySelector(
             if (!expanded) scope.launch { haptic.tick() }
             expanded = it
         },
-        modifier = modifier.squishable(enabled = true, scaleDown = 0.985f)
+        modifier = modifier
     ) {
         OutlinedTextField(
             value = displayFreq,

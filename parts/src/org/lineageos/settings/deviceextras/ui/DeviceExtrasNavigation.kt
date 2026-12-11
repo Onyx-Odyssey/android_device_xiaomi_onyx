@@ -85,7 +85,7 @@ internal fun ExtrasPageTransition(
         }
     }
 
-    Box(Modifier.fillMaxSize().clipToBounds().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize().clipToBounds().background(MaterialTheme.colorScheme.surfaceContainer)) {
         transition.AnimatedContent(
             modifier = Modifier.fillMaxSize(),
             transitionSpec = {

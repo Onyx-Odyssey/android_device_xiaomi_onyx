@@ -159,7 +159,7 @@ internal fun ExtrasScaffold(
 ) {
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val colors = TopAppBarDefaults.topAppBarColors(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     )
     val navigation: @Composable () -> Unit = {
@@ -177,7 +177,7 @@ internal fun ExtrasScaffold(
     }
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TwoRowsTopAppBar(

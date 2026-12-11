@@ -34,6 +34,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Matrix
@@ -97,11 +98,10 @@ fun connectedGridShape(index: Int): RoundedCornerShape {
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
 fun Modifier.squishable(
     enabled: Boolean = true,
     scaleDown: Float = 0.95f
-): Modifier {
+): Modifier = composed {
     var isPressed by remember { mutableStateOf(false) }
 
     val scale by animateFloatAsState(
@@ -110,7 +110,7 @@ fun Modifier.squishable(
         label = "squish_scale"
     )
 
-    return this
+    this
         .graphicsLayer {
             scaleX = scale
             scaleY = scale

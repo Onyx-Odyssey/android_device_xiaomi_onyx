@@ -101,6 +101,16 @@ class ClearSpeakerViewModel(application: Application) : AndroidViewModel(applica
 
             audioManager.setParameters("status_earpiece_clean=on")
             player.setAudioAttributes(attributes)
+            player.setOnErrorListener { failedPlayer, _, _ ->
+                if (mediaPlayer === failedPlayer) {
+                    stopPlaying()
+                }
+                true
+            }
+            player.isLooping = true
+            context.resources.openRawResourceFd(R.raw.clear_speaker_sound).use { file ->
+                player.setDataSource(file.fileDescriptor, file.startOffset, file.length)
+            }
             if (!player.setPreferredDevice(speaker)) {
                 Log.w(TAG, "Failed to route clear speaker playback to built-in speaker")
                 stopPlaying()
@@ -116,16 +126,6 @@ class ClearSpeakerViewModel(application: Application) : AndroidViewModel(applica
             }
             player.addOnRoutingChangedListener(activeRoutingListener, handler)
             routingListener = activeRoutingListener
-            player.setOnErrorListener { failedPlayer, _, _ ->
-                if (mediaPlayer === failedPlayer) {
-                    stopPlaying()
-                }
-                true
-            }
-            player.isLooping = true
-            context.resources.openRawResourceFd(R.raw.clear_speaker_sound).use { file ->
-                player.setDataSource(file.fileDescriptor, file.startOffset, file.length)
-            }
             player.setVolume(1.0f, 1.0f)
             player.prepare()
             if (audioManager.mode != AudioManager.MODE_NORMAL) {
