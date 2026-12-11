@@ -12,68 +12,59 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import org.lineageos.settings.R
 import org.lineageos.settings.thermal.ThermalUtils.ThermalState
 import org.lineageos.settings.thermal.ThermalViewModel
+import org.lineageos.settings.ui.components.ExpressivePageHeading
+import org.lineageos.settings.ui.components.ExpressiveTopAppBar
+import org.lineageos.settings.ui.components.ModernSettingSwitch
+import org.lineageos.settings.ui.components.squishable
 import org.lineageos.settings.ui.theme.ExpressiveMotion
 import org.lineageos.settings.ui.theme.ExpressiveShapes
-import org.lineageos.settings.ui.theme.ExpressiveTypography
-import org.lineageos.settings.ui.theme.expressiveBounceClick
+import org.lineageos.settings.utils.rememberHapticFeedback
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -86,29 +77,27 @@ fun ThermalScreen(
     var pendingBenchmarkPackage by rememberSaveable { mutableStateOf("") }
     var pendingBenchmarkLabel by rememberSaveable { mutableStateOf("") }
 
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val listState = rememberLazyListState()
+    val showTitle by remember {
+        derivedStateOf {
+            listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 80
+        }
+    }
+    val haptic = rememberHapticFeedback()
+    val scope = rememberCoroutineScope()
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            LargeTopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.thermal_title),
-                        style = ExpressiveTypography.HeadlineMediumEmphasized
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBackPressed) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.onyx_navigate_back)
-                        )
-                    }
-                },
+            ExpressiveTopAppBar(
+                title = stringResource(R.string.thermal_title),
+                showTitle = showTitle,
+                onBack = onBackPressed,
                 actions = {
                     IconButton(
-                        onClick = { showResetDialog = true },
+                        onClick = {
+                            scope.launch { haptic.click() }
+                            showResetDialog = true
+                        },
                         enabled = uiState.isEnabled && uiState.apps.isNotEmpty()
                     ) {
                         Icon(
@@ -116,12 +105,7 @@ fun ThermalScreen(
                             contentDescription = stringResource(R.string.thermal_reset)
                         )
                     }
-                },
-                scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.largeTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                )
+                }
             )
         },
         containerColor = MaterialTheme.colorScheme.surfaceContainer
@@ -131,47 +115,20 @@ fun ThermalScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            Card(
+            ExpressivePageHeading(
+                title = stringResource(R.string.thermal_title),
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+            )
+
+            ModernSettingSwitch(
+                title = stringResource(R.string.thermal_enable),
+                subtitle = stringResource(R.string.thermal_summary),
+                checked = uiState.isEnabled,
+                onCheckedChange = { viewModel.toggleThermalEnabled(it) },
                 modifier = Modifier
-                    .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .expressiveBounceClick(),
-                shape = ExpressiveShapes.ShapeExtraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(20.dp)
-                        .semantics { role = Role.Switch },
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.thermal_enable),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = stringResource(R.string.thermal_summary),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(
-                        checked = uiState.isEnabled,
-                        onCheckedChange = { viewModel.toggleThermalEnabled(it) },
-                        thumbContent = {
-                            Icon(
-                                imageVector = if (uiState.isEnabled) Icons.Filled.Check else Icons.Filled.Close,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    )
-                }
-            }
+                    .squishable(enabled = true, scaleDown = 0.985f)
+            )
 
             // Apps List
             AnimatedVisibility(
@@ -230,6 +187,7 @@ fun ThermalScreen(
                                 }
                             } else {
                                 LazyColumn(
+                                    state = listState,
                                     modifier = Modifier.fillMaxSize(),
                                     contentPadding = PaddingValues(vertical = 8.dp),
                                     verticalArrangement = Arrangement.spacedBy(8.dp)

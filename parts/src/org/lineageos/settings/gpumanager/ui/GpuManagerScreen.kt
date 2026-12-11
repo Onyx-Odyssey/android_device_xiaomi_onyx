@@ -14,7 +14,6 @@ package org.lineageos.settings.gpumanager.ui
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -29,7 +28,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,16 +35,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -54,49 +52,59 @@ import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.lineageos.settings.R
 import org.lineageos.settings.gpumanager.GpuManagerViewModel
+import org.lineageos.settings.ui.components.ExpressivePageHeading
+import org.lineageos.settings.ui.components.ExpressivePolygonShapes
+import org.lineageos.settings.ui.components.ExpressiveTopAppBar
+import org.lineageos.settings.ui.components.ModernSettingSwitch
+import org.lineageos.settings.ui.components.rememberPolygonBadgeShape
+import org.lineageos.settings.ui.components.squishable
 import org.lineageos.settings.ui.theme.ExpressiveMotion
 import org.lineageos.settings.ui.theme.ExpressiveShapes
 import org.lineageos.settings.ui.theme.ExpressiveTypography
-import org.lineageos.settings.ui.theme.expressiveBounceClick
 import org.lineageos.settings.utils.formatFrequencyFromHz
+import org.lineageos.settings.utils.rememberHapticFeedback
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun GpuManagerScreen(
     viewModel: GpuManagerViewModel,
     onBackPressed: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val listState = rememberLazyListState()
+    val showTitle by remember {
+        derivedStateOf {
+            listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 80
+        }
+    }
     val context = LocalContext.current
+    val haptic = rememberHapticFeedback()
+    val scope = rememberCoroutineScope()
 
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -105,36 +113,23 @@ fun GpuManagerScreen(
     }
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            LargeTopAppBar(
-                title = {
-                    Text(
-                        stringResource(R.string.gpu_manager_title),
-                        style = ExpressiveTypography.HeadlineMediumEmphasized
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBackPressed) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.onyx_navigate_back)
-                        )
-                    }
-                },
+            ExpressiveTopAppBar(
+                title = stringResource(R.string.gpu_manager_title),
+                showTitle = showTitle,
+                onBack = onBackPressed,
                 actions = {
                     IconButton(onClick = {
+                        scope.launch { haptic.click() }
                         viewModel.resetSettings()
                         Toast.makeText(context, R.string.settings_reset, Toast.LENGTH_SHORT).show()
                     }) {
-                        Icon(imageVector = Icons.Default.Refresh, contentDescription = "Reset")
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = "Reset"
+                        )
                     }
-                },
-                scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.largeTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                )
+                }
             )
         },
         floatingActionButton = {
@@ -145,6 +140,7 @@ fun GpuManagerScreen(
             ) {
                 ExtendedFloatingActionButton(
                     onClick = {
+                        scope.launch { haptic.click() }
                         viewModel.applySettings()
                         Toast.makeText(context, R.string.settings_applied, Toast.LENGTH_SHORT).show()
                     },
@@ -158,7 +154,7 @@ fun GpuManagerScreen(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     shape = ExpressiveShapes.ShapeLarge,
-                    modifier = Modifier.expressiveBounceClick(),
+                    modifier = Modifier.squishable(enabled = true, scaleDown = 0.95f),
                     elevation = FloatingActionButtonDefaults.elevation(
                         defaultElevation = 6.dp,
                         pressedElevation = 6.dp
@@ -169,12 +165,19 @@ fun GpuManagerScreen(
         containerColor = MaterialTheme.colorScheme.surfaceContainer
     ) { paddingValues ->
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 100.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            item {
+                ExpressivePageHeading(
+                    title = stringResource(R.string.gpu_manager_title),
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                )
+            }
             item {
                 AnimatedEntrance(visible = visible, index = 0) {
                     GpuInfoCard(
@@ -210,22 +213,24 @@ fun GpuManagerScreen(
 
             item {
                 AnimatedEntrance(visible = visible, index = 4) {
-                    GpuSwitchPreference(
+                    ModernSettingSwitch(
                         title = stringResource(R.string.gpu_bus_split_title),
-                        summary = stringResource(R.string.gpu_bus_split_summary),
+                        subtitle = stringResource(R.string.gpu_bus_split_summary),
                         checked = uiState.busSplit,
-                        onCheckedChange = { viewModel.setBusSplit(it) }
+                        onCheckedChange = { viewModel.setBusSplit(it) },
+                        modifier = Modifier.squishable(enabled = true, scaleDown = 0.985f)
                     )
                 }
             }
 
             item {
                 AnimatedEntrance(visible = visible, index = 5) {
-                    GpuSwitchPreference(
+                    ModernSettingSwitch(
                         title = stringResource(R.string.apply_on_boot_title),
-                        summary = stringResource(R.string.apply_on_boot_summary),
+                        subtitle = stringResource(R.string.apply_on_boot_summary),
                         checked = uiState.applyOnBoot,
-                        onCheckedChange = { viewModel.setApplyOnBoot(it) }
+                        onCheckedChange = { viewModel.setApplyOnBoot(it) },
+                        modifier = Modifier.squishable(enabled = true, scaleDown = 0.985f)
                     )
                 }
             }
@@ -282,7 +287,7 @@ fun GpuInfoCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .expressiveBounceClick(),
+            .squishable(enabled = true, scaleDown = 0.985f),
         shape = ExpressiveShapes.ShapeExtraLarge,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceBright,
@@ -297,10 +302,8 @@ fun GpuInfoCard(
                 Box(
                     modifier = Modifier
                         .size(48.dp)
-                        .background(
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            shape = ExpressiveShapes.ShapeMedium
-                        ),
+                        .clip(rememberPolygonBadgeShape(ExpressivePolygonShapes.GpuPolygon))
+                        .background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -400,10 +403,8 @@ fun GpuFrequenciesCard(
                 Box(
                     modifier = Modifier
                         .size(44.dp)
-                        .background(
-                            color = MaterialTheme.colorScheme.tertiaryContainer,
-                            shape = ExpressiveShapes.ShapeMedium
-                        ),
+                        .clip(rememberPolygonBadgeShape(ExpressivePolygonShapes.ThermalPolygon))
+                        .background(MaterialTheme.colorScheme.tertiaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -446,13 +447,18 @@ fun GpuFreqSelector(
     color: Color
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val haptic = rememberHapticFeedback()
+    val scope = rememberCoroutineScope()
 
     val displayFreq = formatFrequencyFromHz(currentFreq, emptyFallback = "Unknown")
 
     ExposedDropdownMenuBox(
         expanded = expanded,
-        onExpandedChange = { expanded = it },
-        modifier = modifier.expressiveBounceClick()
+        onExpandedChange = {
+            if (!expanded) scope.launch { haptic.tick() }
+            expanded = it
+        },
+        modifier = modifier.squishable(enabled = true, scaleDown = 0.985f)
     ) {
         OutlinedTextField(
             value = displayFreq,
@@ -484,6 +490,7 @@ fun GpuFreqSelector(
                         )
                     },
                     onClick = {
+                        scope.launch { haptic.click() }
                         onSelected(freq)
                         expanded = false
                     },
@@ -495,70 +502,11 @@ fun GpuFreqSelector(
 }
 
 @Composable
-fun GpuSwitchPreference(
-    title: String,
-    summary: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    val backgroundColor by animateColorAsState(
-        targetValue = if (checked) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceBright,
-        animationSpec = ExpressiveMotion.effectsDefault(),
-        label = "switchBg"
-    )
-
-    Surface(
-        onClick = { onCheckedChange(!checked) },
-        shape = ExpressiveShapes.ShapeExtraLarge,
-        color = backgroundColor,
-        modifier = Modifier
-            .fillMaxWidth()
-            .expressiveBounceClick()
-            .animateContentSize(ExpressiveMotion.spatialDefault())
-            .semantics { role = Role.Switch }
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minHeight = 56.dp)
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = summary,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Switch(
-                checked = checked,
-                onCheckedChange = null,
-                thumbContent = {
-                    Icon(
-                        imageVector = if (checked) Icons.Filled.Check else Icons.Filled.Close,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-            )
-        }
-    }
-}
-
-@Composable
 fun InfoItem(title: String, value: String, summary: String) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .expressiveBounceClick(),
+            .squishable(enabled = true, scaleDown = 0.985f),
         shape = ExpressiveShapes.ShapeExtraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
     ) {

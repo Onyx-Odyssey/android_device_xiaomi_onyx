@@ -24,7 +24,7 @@ import org.lineageos.settings.PartsComposeActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -41,41 +41,39 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -87,16 +85,22 @@ import androidx.lifecycle.LifecycleEventObserver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.lineageos.settings.R
 import org.lineageos.settings.kernelmanager.KernelManagerUtils
+import org.lineageos.settings.ui.components.ExpressivePageHeading
+import org.lineageos.settings.ui.components.ExpressivePolygonShapes
+import org.lineageos.settings.ui.components.ExpressiveTopAppBar
+import org.lineageos.settings.ui.components.rememberPolygonBadgeShape
+import org.lineageos.settings.ui.components.squishable
 import org.lineageos.settings.ui.theme.ExpressiveMotion
 import org.lineageos.settings.ui.theme.ExpressiveShapes
 import org.lineageos.settings.ui.theme.ExpressiveTheme
 import org.lineageos.settings.ui.theme.ExpressiveTypography
-import org.lineageos.settings.ui.theme.expressiveBounceClick
 import org.lineageos.settings.utils.FileUtils
 import org.lineageos.settings.utils.formatFrequencyFromKHz
+import org.lineageos.settings.utils.rememberHapticFeedback
 
 class CoreControlActivity : PartsComposeActivity() {
 
@@ -155,11 +159,16 @@ private fun canOfflineCore(core: Int, coreStates: Map<Int, Boolean>): Boolean {
     return true
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun CoreControlScreen(onBackPressed: () -> Unit) {
     val context = LocalContext.current
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val listState = rememberLazyListState()
+    val showTitle by remember {
+        derivedStateOf {
+            listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 80
+        }
+    }
 
     val coreStates = remember {
         mutableStateMapOf<Int, Boolean>().apply {
@@ -229,33 +238,17 @@ fun CoreControlScreen(onBackPressed: () -> Unit) {
     ).joinToString(" · ")
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            LargeTopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.core_control_title),
-                        style = ExpressiveTypography.HeadlineMediumEmphasized
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBackPressed) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.onyx_navigate_back)
-                        )
-                    }
-                },
-                scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.largeTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                )
+            ExpressiveTopAppBar(
+                title = stringResource(R.string.core_control_title),
+                showTitle = showTitle,
+                onBack = onBackPressed
             )
         },
         containerColor = MaterialTheme.colorScheme.surfaceContainer
     ) { paddingValues ->
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
@@ -263,10 +256,17 @@ fun CoreControlScreen(onBackPressed: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
+                ExpressivePageHeading(
+                    title = stringResource(R.string.core_control_title),
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                )
+            }
+
+            item {
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .expressiveBounceClick(),
+                        .squishable(enabled = true, scaleDown = 0.985f),
                     shape = ExpressiveShapes.ShapeExtraLarge,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
                 ) {
@@ -277,22 +277,42 @@ fun CoreControlScreen(onBackPressed: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "CPU Status",
-                                style = ExpressiveTypography.TitleMediumEmphasized,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = if (statusTelemetry.isNotEmpty()) {
-                                    "$onlineCount of $NUM_CORES Cores Active · $statusTelemetry"
-                                } else {
-                                    "$onlineCount of $NUM_CORES Cores Active"
-                                },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(rememberPolygonBadgeShape(ExpressivePolygonShapes.CoreControlPolygon))
+                                    .background(MaterialTheme.colorScheme.primaryContainer),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Speed,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "CPU Status",
+                                    style = ExpressiveTypography.TitleMediumEmphasized,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = if (statusTelemetry.isNotEmpty()) {
+                                        "$onlineCount of $NUM_CORES Cores Active · $statusTelemetry"
+                                    } else {
+                                        "$onlineCount of $NUM_CORES Cores Active"
+                                    },
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
 
                         Surface(
@@ -481,6 +501,7 @@ private fun buildCoreSubtitle(
     return if (parts.isEmpty()) "Active" else parts.joinToString(" · ")
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun CoreRowItem(
     coreIndex: Int,
@@ -490,6 +511,8 @@ private fun CoreRowItem(
     enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit
 ) {
+    val haptic = rememberHapticFeedback()
+    val scope = rememberCoroutineScope()
     val animatedStatusColor by animateColorAsState(
         targetValue = if (isOnline) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
         animationSpec = ExpressiveMotion.effectsDefault(),
@@ -532,13 +555,22 @@ private fun CoreRowItem(
         Switch(
             checked = isOnline,
             enabled = enabled,
-            onCheckedChange = onCheckedChange,
+            onCheckedChange = { desired ->
+                scope.launch { haptic.click() }
+                onCheckedChange(desired)
+            },
             thumbContent = {
-                Icon(
-                    imageVector = if (isOnline) Icons.Filled.Check else Icons.Filled.Close,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp)
-                )
+                Crossfade(
+                    targetState = isOnline,
+                    animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+                    label = "core_switch_thumb"
+                ) { online ->
+                    Icon(
+                        imageVector = if (online) Icons.Filled.Check else Icons.Filled.Close,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
             }
         )
     }

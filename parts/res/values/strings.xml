@@ -132,6 +132,7 @@
     <string name="onyx_parts_description">Adjust CPU, GPU, thermal, display, and speaker settings.</string>
     <string name="onyx_dashboard_title">ONYX PARTS</string>
     <string name="onyx_dashboard_subtitle">HARDWARE CONTROLS</string>
+    <string name="onyx_hardware_engines">HARDWARE ENGINES</string>
     <string name="onyx_system_utilities">SYSTEM UTILITIES</string>
     <string name="onyx_navigate_back">Navigate back</string>
     <string name="onyx_open_feature">Open %s</string>

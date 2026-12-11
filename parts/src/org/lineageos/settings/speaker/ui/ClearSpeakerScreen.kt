@@ -4,6 +4,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+@file:OptIn(
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+)
+
 package org.lineageos.settings.speaker.ui
 
 import androidx.compose.animation.animateColorAsState
@@ -26,53 +31,50 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFloatingActionButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import org.lineageos.settings.R
 import org.lineageos.settings.speaker.ClearSpeakerViewModel
+import org.lineageos.settings.ui.components.ExpressivePageHeading
+import org.lineageos.settings.ui.components.ExpressiveTopAppBar
 import org.lineageos.settings.ui.theme.ExpressiveMotion
 import org.lineageos.settings.ui.theme.ExpressiveShapes
-import org.lineageos.settings.ui.theme.ExpressiveTypography
+import org.lineageos.settings.utils.rememberHapticFeedback
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ClearSpeakerScreen(
     viewModel: ClearSpeakerViewModel,
     onBackPressed: () -> Unit
 ) {
     val isPlaying by viewModel.isPlaying.collectAsState()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollState = rememberScrollState()
+    val haptic = rememberHapticFeedback()
+    val scope = rememberCoroutineScope()
 
     // 30-second audio playback timer to clear speaker dust and moisture
     val progress by animateFloatAsState(
@@ -82,28 +84,11 @@ fun ClearSpeakerScreen(
     )
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            LargeTopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.clear_speaker_title),
-                        style = ExpressiveTypography.HeadlineMediumEmphasized
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBackPressed) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.onyx_navigate_back)
-                        )
-                    }
-                },
-                scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.largeTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                )
+            ExpressiveTopAppBar(
+                title = stringResource(R.string.clear_speaker_title),
+                showTitle = scrollState.value > 120,
+                onBack = onBackPressed
             )
         },
         containerColor = MaterialTheme.colorScheme.surfaceContainer
@@ -112,18 +97,17 @@ fun ClearSpeakerScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .verticalScroll(scrollState)
+                .padding(horizontal = 24.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(
-                text = stringResource(R.string.clear_speaker_summary),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
+            ExpressivePageHeading(
+                title = stringResource(R.string.clear_speaker_title),
+                subtitle = stringResource(R.string.clear_speaker_summary),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 32.dp)
+                    .padding(top = 8.dp, bottom = 16.dp)
             )
 
             Box(
@@ -161,7 +145,10 @@ fun ClearSpeakerScreen(
                 )
 
                 LargeFloatingActionButton(
-                    onClick = { viewModel.toggleClearSpeaker(!isPlaying) },
+                    onClick = {
+                        scope.launch { haptic.click() }
+                        viewModel.toggleClearSpeaker(!isPlaying)
+                    },
                     shape = ExpressiveShapes.ShapeExtraLarge,
                     containerColor = fabBgColor,
                     contentColor = fabContentColor,
@@ -189,7 +176,7 @@ fun ClearSpeakerScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             Card(
                 colors = CardDefaults.cardColors(

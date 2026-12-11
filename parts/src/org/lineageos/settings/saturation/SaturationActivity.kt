@@ -15,6 +15,12 @@
  * limitations under the License.
  */
 
+@file:OptIn(
+    androidx.compose.foundation.ExperimentalFoundationApi::class,
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+)
+
 package org.lineageos.settings.saturation
 
 import android.content.Context
@@ -23,7 +29,6 @@ import android.os.IBinder
 import android.os.Parcel
 import android.os.RemoteException
 import android.os.ServiceManager
-import org.lineageos.settings.PartsComposeActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -44,9 +49,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddToHomeScreen
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
@@ -59,26 +67,26 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -87,14 +95,19 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 import org.lineageos.settings.Constants
+import org.lineageos.settings.PartsComposeActivity
 import org.lineageos.settings.R
+import org.lineageos.settings.ui.components.ExpressivePageHeading
+import org.lineageos.settings.ui.components.ExpressiveTopAppBar
 import org.lineageos.settings.ui.theme.ExpressiveMotion
 import org.lineageos.settings.ui.theme.ExpressiveShapes
 import org.lineageos.settings.ui.theme.ExpressiveTheme
-import org.lineageos.settings.ui.theme.ExpressiveTypography
 import org.lineageos.settings.ui.theme.expressiveBounceClick
 import org.lineageos.settings.utils.TileUtils
+import org.lineageos.settings.utils.rememberHapticFeedback
 
 class SaturationActivity : PartsComposeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -166,7 +179,6 @@ private class SaturationController(context: Context) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SaturationScreen(
     initialValue: Int,
@@ -175,37 +187,44 @@ private fun SaturationScreen(
     onAddTile: () -> Unit,
     onBackPressed: () -> Unit,
 ) {
+    val previewImages = remember {
+        listOf(
+            R.drawable.image_preview1,
+            R.drawable.image_preview2,
+            R.drawable.image_preview3,
+        )
+    }
+    val pagerState = rememberPagerState(pageCount = { previewImages.size })
     var value by remember { mutableIntStateOf(initialValue) }
-    var page by remember { mutableIntStateOf(0) }
     var menuExpanded by remember { mutableStateOf(false) }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val listState = rememberLazyListState()
+    val showTitle by remember {
+        derivedStateOf {
+            listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 80
+        }
+    }
+    val haptic = rememberHapticFeedback()
+    val coroutineScope = rememberCoroutineScope()
 
-    val previewImages = listOf(
-        R.drawable.image_preview1,
-        R.drawable.image_preview2,
-        R.drawable.image_preview3,
-    )
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.currentPage }
+            .drop(1)
+            .collect { haptic.textureTick() }
+    }
+
+    BackHandler(enabled = menuExpanded) { menuExpanded = false }
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            LargeTopAppBar(
-                title = {
-                    Text(
-                        stringResource(R.string.saturation_title),
-                        style = ExpressiveTypography.HeadlineMediumEmphasized
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBackPressed) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.onyx_navigate_back),
-                        )
-                    }
-                },
+            ExpressiveTopAppBar(
+                title = stringResource(R.string.saturation_title),
+                showTitle = showTitle,
+                onBack = onBackPressed,
                 actions = {
-                    IconButton(onClick = { menuExpanded = true }) {
+                    IconButton(onClick = {
+                        coroutineScope.launch { haptic.tick() }
+                        menuExpanded = true
+                    }) {
                         Icon(
                             imageVector = Icons.Default.MoreVert,
                             contentDescription = stringResource(R.string.saturation_actions),
@@ -214,7 +233,9 @@ private fun SaturationScreen(
                     DropdownMenu(
                         expanded = menuExpanded,
                         onDismissRequest = { menuExpanded = false },
-                        modifier = Modifier.clip(ExpressiveShapes.ShapeLarge)
+                        modifier = Modifier
+                            .clip(ExpressiveShapes.ShapeLarge)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                     ) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.tile_add)) },
@@ -222,44 +243,47 @@ private fun SaturationScreen(
                                 Icon(Icons.Default.AddToHomeScreen, contentDescription = null)
                             },
                             onClick = {
+                                coroutineScope.launch { haptic.click() }
                                 menuExpanded = false
                                 onAddTile()
                             },
                         )
                     }
                 },
-                scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.largeTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                )
             )
         },
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
-    ) { padding ->
+    ) { paddingValues ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                top = padding.calculateTopPadding() + 8.dp,
-                bottom = padding.calculateBottomPadding() + 24.dp,
-                start = 16.dp,
-                end = 16.dp,
-            ),
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
+                ExpressivePageHeading(
+                    title = stringResource(R.string.saturation_title),
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+            }
+
+            item {
                 PreviewCarousel(
                     images = previewImages,
-                    page = page,
-                    onPageChanged = { page = it },
+                    pagerState = pagerState,
                 )
             }
 
             item {
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .expressiveBounceClick(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright),
                     shape = ExpressiveShapes.ShapeExtraLarge,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 ) {
                     Column(modifier = Modifier.padding(20.dp)) {
                         Row(
@@ -269,18 +293,18 @@ private fun SaturationScreen(
                         ) {
                             Text(
                                 text = stringResource(R.string.saturation_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
+                                style = MaterialTheme.typography.titleMediumEmphasized,
+                                color = MaterialTheme.colorScheme.onSurface,
                             )
                             Surface(
-                                shape = ExpressiveShapes.ShapeFull,
+                                shape = CircleShape,
                                 color = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             ) {
                                 Text(
                                     text = "$value%",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                                    style = MaterialTheme.typography.labelLargeEmphasized,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                                 )
                             }
                         }
@@ -293,6 +317,7 @@ private fun SaturationScreen(
                             onValueChange = {
                                 val newValue = it.toInt()
                                 if (newValue != value) {
+                                    coroutineScope.launch { haptic.textureTick() }
                                     value = newValue
                                     onValueChanged(newValue)
                                 }
@@ -320,24 +345,33 @@ private fun SaturationScreen(
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             listOf(
                                 50 to "Natural",
                                 100 to "Default",
-                                140 to "Vibrant"
+                                140 to "Vibrant",
                             ).forEach { (presetVal, presetName) ->
                                 AssistChip(
                                     onClick = {
+                                        coroutineScope.launch { haptic.click() }
                                         value = presetVal
                                         onValueChanged(presetVal)
                                     },
                                     label = { Text(presetName, style = MaterialTheme.typography.labelSmall) },
                                     shape = ExpressiveShapes.ShapeSmall,
                                     colors = AssistChipDefaults.assistChipColors(
-                                        containerColor = if (value == presetVal) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        labelColor = if (value == presetVal) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface
-                                    )
+                                        containerColor = if (value == presetVal) {
+                                            MaterialTheme.colorScheme.secondaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceContainerHigh
+                                        },
+                                        labelColor = if (value == presetVal) {
+                                            MaterialTheme.colorScheme.onSecondaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        },
+                                    ),
                                 )
                             }
 
@@ -345,16 +379,17 @@ private fun SaturationScreen(
 
                             IconButton(
                                 onClick = {
+                                    coroutineScope.launch { haptic.click() }
                                     value = 100
                                     onReset()
                                 },
-                                modifier = Modifier.size(36.dp)
+                                modifier = Modifier.size(36.dp),
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Refresh,
                                     contentDescription = stringResource(R.string.saturation_reset),
                                     tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(20.dp),
                                 )
                             }
                         }
@@ -366,17 +401,17 @@ private fun SaturationScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = ExpressiveShapes.ShapeLarge,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright),
                 ) {
                     Row(
                         modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.Top
+                        verticalAlignment = Alignment.Top,
                     ) {
                         Icon(
                             imageVector = Icons.Default.Info,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(20.dp),
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
@@ -394,29 +429,33 @@ private fun SaturationScreen(
 @Composable
 private fun PreviewCarousel(
     images: List<Int>,
-    page: Int,
-    onPageChanged: (Int) -> Unit,
+    pagerState: PagerState,
 ) {
+    val coroutineScope = rememberCoroutineScope()
+    val haptic = rememberHapticFeedback()
+
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .expressiveBounceClick(),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright),
         shape = ExpressiveShapes.ShapeExtraLarge,
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
-            // Optical roundness: inner = outer (28dp) - padding (8dp) = 20dp (CornerLargeIncreased)
             val innerShape = ExpressiveShapes.opticalInnerShape(ExpressiveShapes.CornerExtraLarge, 8.dp)
-            Image(
-                painter = painterResource(images[page]),
-                contentDescription = stringResource(R.string.image_preview_content_description),
+            HorizontalPager(
+                state = pagerState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(290.dp)
                     .clip(innerShape),
-                contentScale = ContentScale.Crop,
-            )
+            ) { pageIndex ->
+                Image(
+                    painter = painterResource(images[pageIndex]),
+                    contentDescription = stringResource(R.string.image_preview_content_description),
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                )
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -426,8 +465,13 @@ private fun PreviewCarousel(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 IconButton(
-                    onClick = { onPageChanged(page - 1) },
-                    enabled = page > 0,
+                    onClick = {
+                        val prev = (pagerState.currentPage - 1 + images.size) % images.size
+                        coroutineScope.launch {
+                            haptic.tick()
+                            pagerState.animateScrollToPage(prev)
+                        }
+                    },
                 ) {
                     Icon(
                         imageVector = Icons.Default.ChevronLeft,
@@ -439,14 +483,14 @@ private fun PreviewCarousel(
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     images.indices.forEach { index ->
-                        val isSelected = index == page
+                        val isSelected = index == pagerState.currentPage
                         val indicatorWidth by animateDpAsState(
                             targetValue = if (isSelected) 24.dp else 8.dp,
                             animationSpec = ExpressiveMotion.spatialFast(),
-                            label = "indicator_width_$index"
+                            label = "indicator_width_$index",
                         )
                         val indicatorColor by animateColorAsState(
                             targetValue = if (isSelected) {
@@ -455,7 +499,7 @@ private fun PreviewCarousel(
                                 MaterialTheme.colorScheme.outlineVariant
                             },
                             animationSpec = ExpressiveMotion.effectsDefault(),
-                            label = "indicator_color_$index"
+                            label = "indicator_color_$index",
                         )
 
                         Box(
@@ -471,8 +515,13 @@ private fun PreviewCarousel(
                 }
 
                 IconButton(
-                    onClick = { onPageChanged(page + 1) },
-                    enabled = page < images.lastIndex,
+                    onClick = {
+                        val next = (pagerState.currentPage + 1) % images.size
+                        coroutineScope.launch {
+                            haptic.tick()
+                            pagerState.animateScrollToPage(next)
+                        }
+                    },
                 ) {
                     Icon(
                         imageVector = Icons.Default.ChevronRight,
