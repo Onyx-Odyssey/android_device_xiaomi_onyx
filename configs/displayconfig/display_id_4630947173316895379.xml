@@ -60,7 +60,7 @@
     <screenBrightnessRampSlowIncrease>0.05</screenBrightnessRampSlowIncrease>
     <screenBrightnessRampDecreaseMaxMillis>2000</screenBrightnessRampDecreaseMaxMillis>
     <screenBrightnessRampIncreaseMaxMillis>2000</screenBrightnessRampIncreaseMaxMillis>
-    <ambientLightHorizonLong>1500</ambientLightHorizonLong>
+    <ambientLightHorizonLong>6000</ambientLightHorizonLong>
     <ambientLightHorizonShort>1000</ambientLightHorizonShort>
     <defaultDozeBrightness>0.06667</defaultDozeBrightness>
 </displayConfiguration>
