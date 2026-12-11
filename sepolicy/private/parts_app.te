@@ -40,3 +40,6 @@ allow parts_app proc_stat:file r_file_perms;
 
 # Lunaris theme engine
 allow parts_app theme_engine_service:service_manager find;
+# Suppress benign runtime/library probes during activity startup
+dontaudit parts_app incremental_prop:file read;
+dontaudit parts_app proc_filesystems:file read;

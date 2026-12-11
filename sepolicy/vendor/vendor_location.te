@@ -12,3 +12,4 @@ allow vendor_location_lowi_server vendor_location_lowi_server_exec:file entrypoi
 # The exec handoff passes loc_launcher's fds (binary + QMI sockets) to the child.
 allow vendor_location_xtra_daemon vendor_location:fd use;
 allow vendor_location_lowi_server vendor_location:fd use;
+allow vendor_location_xtra_daemon cgroup_v2:file r_file_perms;

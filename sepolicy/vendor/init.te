@@ -30,3 +30,4 @@ allow init vendor_spunvm_file:filesystem unmount;
 # Suppress benign boot probes against /mnt/rescue and system wifi properties
 dontaudit vendor_init cache_file:dir getattr;
 dontaudit vendor_init wifi_prop:property_service set;
+dontaudit vendor_init radio_prop:file read;
