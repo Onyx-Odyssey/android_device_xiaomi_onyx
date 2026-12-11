@@ -170,7 +170,6 @@ function configure_memory_parameters() {
 	configure_min_free_kbytes
 
 	echo 60 > /proc/sys/vm/swappiness
-	echo 0 > /proc/sys/vm/page-cluster
 
 	# Disable periodic kcompactd wakeups. We do not use THP, so having many
 	# huge pages is not as necessary.
