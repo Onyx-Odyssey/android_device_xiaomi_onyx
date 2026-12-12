@@ -35,6 +35,9 @@ on fs
 on boot
     setprop persist.bluetooth.a2dp_offload.disabled false
 
+    # Disable periodic per-bio F2FS iostat sampling on /data
+    write /dev/sys/fs/by-name/userdata/iostat_enable 0
+
     # Create persist for camera calibration data
     mkdir /mnt/vendor/persist/camera 0755 system cameraserver
     # XIAOMI ADD: enableForceFullRecoveryForCRC
@@ -203,14 +206,21 @@ on property:dev.bootcomplete=1
     chown system system /sys/class/xm_power/charger/smart_charge/smart_night
     chmod 0660 /sys/class/xm_power/charger/smart_charge/smart_night
 
-# Enable WLAN SSR recovery
+# Enable SSR recovery across remoteproc subsystems
 on property:persist.vendor.ssr.restart_level=ALL_ENABLE
     write /sys/kernel/cnss/recovery 3
+    write /sys/devices/platform/soc/3000000.remoteproc-adsp/remoteproc/remoteproc0/recovery enabled
+    write /sys/devices/platform/soc/32300000.remoteproc-cdsp/remoteproc/remoteproc1/recovery enabled
+    write /sys/devices/platform/soc/4080000.remoteproc-mss/remoteproc/remoteproc2/recovery enabled
     write /sys/devices/platform/soc/97000000.remoteproc-wpss/remoteproc/remoteproc3/recovery enabled
 
-# Disable WLAN SSR recovery
+# Disable SSR recovery across remoteproc subsystems
 on property:persist.vendor.ssr.restart_level=ALL_DISABLE
     write /sys/kernel/cnss/recovery 0
+    write /sys/devices/platform/soc/3000000.remoteproc-adsp/remoteproc/remoteproc0/recovery disabled
+    write /sys/devices/platform/soc/32300000.remoteproc-cdsp/remoteproc/remoteproc1/recovery disabled
+    write /sys/devices/platform/soc/4080000.remoteproc-mss/remoteproc/remoteproc2/recovery disabled
+    write /sys/devices/platform/soc/97000000.remoteproc-wpss/remoteproc/remoteproc3/recovery disabled
 
 on property:sys.boot_completed=1
     write /dev/kmsg "start qrtr-lookup after Boot completed "
@@ -223,12 +233,38 @@ on property:sys.boot_completed=1
     wait /sys/class/thermal/thermal_message/boot_complete
     write /sys/class/thermal/thermal_message/boot_complete 2
 
-    # Enable PowerHAL hint processing
-    setprop vendor.powerhal.init 1
-
     # MiSyS wrote the watermark templates 0600/2700 (init umask 077, uid
     # camera), which cameraserver cannot read -> watermark dropped.
     start vendor.camera-wmfix
+
+    # Tune TCP buffers, congestion latency, and multi-queue RFS across cellular and WLAN
+    write /proc/sys/net/ipv4/tcp_rmem "4096 2097152 16777216"
+    write /proc/sys/net/ipv4/tcp_wmem "4096 1048576 16777216"
+    write /proc/sys/net/core/rmem_max 16777216
+    write /proc/sys/net/core/wmem_max 16777216
+    write /proc/sys/net/ipv4/tcp_slow_start_after_idle 0
+    write /proc/sys/net/ipv4/tcp_notsent_lowat 131072
+    write /proc/sys/net/ipv4/tcp_no_metrics_save 1
+    write /proc/sys/net/ipv4/tcp_ecn 1
+    write /proc/sys/net/ipv4/tcp_fastopen 3
+    write /proc/sys/net/ipv4/tcp_comp_sack_delay_ns 0
+    write /proc/sys/net/core/rps_sock_flow_entries 32768
+    write /sys/class/net/rmnet_data0/queues/rx-0/rps_flow_cnt 4096
+    write /sys/class/net/rmnet_data1/queues/rx-0/rps_flow_cnt 4096
+    write /sys/class/net/rmnet_data2/queues/rx-0/rps_flow_cnt 4096
+    write /sys/class/net/rmnet_data3/queues/rx-0/rps_flow_cnt 4096
+    write /sys/class/net/wlan0/queues/rx-0/rps_flow_cnt 4096
+    write /sys/class/net/wlan0/queues/rx-1/rps_flow_cnt 4096
+    write /sys/class/net/wlan0/queues/rx-2/rps_flow_cnt 4096
+    write /sys/class/net/wlan0/queues/rx-3/rps_flow_cnt 4096
+    write /sys/class/net/wlan0/queues/rx-4/rps_flow_cnt 4096
+
+on property:wifi.active.interface=wlan0
+    write /sys/class/net/wlan0/queues/rx-0/rps_flow_cnt 4096
+    write /sys/class/net/wlan0/queues/rx-1/rps_flow_cnt 4096
+    write /sys/class/net/wlan0/queues/rx-2/rps_flow_cnt 4096
+    write /sys/class/net/wlan0/queues/rx-3/rps_flow_cnt 4096
+    write /sys/class/net/wlan0/queues/rx-4/rps_flow_cnt 4096
 
 on property:persist.sys.device_provisioned=1 && property:sys.boot_completed=1
     # Cap background, system-background and dex2oat CPU utilisation
@@ -237,8 +273,9 @@ on property:persist.sys.device_provisioned=1 && property:sys.boot_completed=1
     write /dev/cpuctl/dex2oat/cpu.uclamp.max 60
 
 on property:vendor.post_boot.parsed=1
-    # Set restricted cpuset to the same CPUs as system-background
-    copy /dev/cpuset/system-background/cpus /dev/cpuset/restricted/cpus
+    # Keep background work on efficiency/mid cores and off big/prime clusters
+    write /dev/cpuset/restricted/cpus 0-1
+    write /dev/cpuset/system-background/cpus 0-3
 
     # Set background cpuset
     write /dev/cpuset/background/cpus 0-1
@@ -290,7 +327,7 @@ service vendor.audio-hal-aidl /vendor/bin/hw/audiohalservice.qti
     override
     class hal
     user audioserver
-    group audio media mediadrm drmrpc inet net_bt net_bt_admin net_bw_acct wakelock context_hub oem_2901 oem_2912
+    group audio media mediadrm drmrpc inet net_bt net_bt_admin net_bw_acct wakelock context_hub vendor_qti_diag vendor_ssgtzd
     capabilities BLOCK_SUSPEND SYS_NICE
     # setting RLIMIT_RTPRIO allows binder RT priority inheritance
     rlimit rtprio 10 10
