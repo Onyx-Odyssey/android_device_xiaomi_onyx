@@ -23,6 +23,7 @@ class GpuManagerUtils {
         private const val GPU_AVAILABLE_FREQUENCIES = "$GPU_BASE_PATH/gpu_available_frequencies"
         private const val GPU_CURRENT_FREQ = "$GPU_BASE_PATH/gpuclk"
         private const val GPU_MAX_FREQ = "$GPU_BASE_PATH/devfreq/max_freq"
+        private const val GPU_MAX_GPUCLK = "$GPU_BASE_PATH/max_gpuclk"
         private const val GPU_BUSY_PERCENTAGE = "$GPU_BASE_PATH/gpu_busy_percentage"
         private const val GPU_TEMPERATURE = "$GPU_BASE_PATH/temp"
         private const val GPU_THERMAL_PWRLEVEL = "$GPU_BASE_PATH/thermal_pwrlevel"
@@ -69,7 +70,9 @@ class GpuManagerUtils {
     }
 
     fun setMaxFrequency(maxFreq: String) {
+        // Sync devfreq and KGSL max_gpuclk together so Thermal Limiter never leaves a stale cap.
         runCatching { writeFile(GPU_MAX_FREQ, maxFreq) }
+        runCatching { writeFile(GPU_MAX_GPUCLK, maxFreq) }
     }
 
     fun setBusSplit(enabled: Boolean) {

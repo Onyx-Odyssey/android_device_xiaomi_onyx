@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.lineageos.settings.thermallimiter.ThermalLimiter
 
 /** Per-cluster frequency selection and live telemetry held in the UI state. */
 data class ClusterState(
@@ -160,6 +161,7 @@ class KernelManagerViewModel(application: Application) : AndroidViewModel(applic
     fun setApplyOnBoot(enabled: Boolean) {
         _state.update { it.copy(applyOnBoot = enabled) }
         prefs.edit().putBoolean(PREF_APPLY_ON_BOOT, enabled).apply()
+        ThermalLimiter.refreshCeilings()
     }
 
     fun applySettings() {
@@ -172,6 +174,8 @@ class KernelManagerViewModel(application: Application) : AndroidViewModel(applic
         }
         editor.apply()
 
+        ThermalLimiter.refreshCeilings()
+
         // Read back so the UI shows what the kernel accepted, not what was requested.
         loadSettings()
     }
@@ -180,6 +184,7 @@ class KernelManagerViewModel(application: Application) : AndroidViewModel(applic
         val keepApplyOnBoot = prefs.getBoolean(PREF_APPLY_ON_BOOT, false)
         prefs.edit().clear().putBoolean(PREF_APPLY_ON_BOOT, keepApplyOnBoot).apply()
         KernelManagerUtils.resetToDefaults()
+        ThermalLimiter.refreshCeilings()
         loadSettings()
     }
 

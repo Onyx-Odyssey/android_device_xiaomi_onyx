@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.lineageos.settings.thermallimiter.ThermalLimiter
 
 class GpuManagerViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -91,6 +92,7 @@ class GpuManagerViewModel(application: Application) : AndroidViewModel(applicati
     fun setApplyOnBoot(enabled: Boolean) {
         _uiState.update { it.copy(applyOnBoot = enabled) }
         prefs.edit().putBoolean(PREF_APPLY_ON_BOOT, enabled).apply()
+        ThermalLimiter.refreshCeilings()
     }
 
     fun applySettings() {
@@ -103,6 +105,8 @@ class GpuManagerViewModel(application: Application) : AndroidViewModel(applicati
             .putBoolean(PREF_BUS_SPLIT, state.busSplit)
             .apply()
 
+        ThermalLimiter.refreshCeilings()
+
         // Read back so the UI shows what the kernel accepted, not what was requested.
         loadInitialState()
     }
@@ -111,6 +115,7 @@ class GpuManagerViewModel(application: Application) : AndroidViewModel(applicati
         val keepApplyOnBoot = prefs.getBoolean(PREF_APPLY_ON_BOOT, false)
         prefs.edit().clear().putBoolean(PREF_APPLY_ON_BOOT, keepApplyOnBoot).apply()
         gpuUtils.resetToDefaults()
+        ThermalLimiter.refreshCeilings()
         loadInitialState()
     }
 
