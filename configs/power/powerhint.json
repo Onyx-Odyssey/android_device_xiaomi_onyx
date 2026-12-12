@@ -1921,6 +1921,21 @@
         },
         {
             "PowerHint": "LOW_POWER",
+            "Type": "EndHint",
+            "Value": "INTERACTION"
+        },
+        {
+            "PowerHint": "LOW_POWER",
+            "Type": "EndHint",
+            "Value": "DISPLAY_UPDATE_IMMINENT"
+        },
+        {
+            "PowerHint": "LOW_POWER",
+            "Type": "EndHint",
+            "Value": "EXPENSIVE_RENDERING"
+        },
+        {
+            "PowerHint": "LOW_POWER",
             "Type": "MaskHint",
             "Value": "INTERACTION"
         },
