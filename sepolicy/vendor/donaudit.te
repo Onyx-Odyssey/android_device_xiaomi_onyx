@@ -1,1 +1,10 @@
 dontaudit untrusted_app ashmem_device:chr_file open;
+dontaudit appdomain vendor_hal_qspmhal_service:service_manager find;
+dontaudit {
+    gamebar_app
+    hal_wifi_default
+    vendor_cacertservice_app
+    vendor_qtidataservices_app
+    vendor_timeservice_app
+} default_prop:file read;
+dontaudit hal_wifi_default persist_vendor_debug_wifi_prop:file read;
