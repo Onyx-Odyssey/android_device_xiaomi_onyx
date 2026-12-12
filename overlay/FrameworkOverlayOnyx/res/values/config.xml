@@ -36,6 +36,9 @@
     <!-- Flag indicating whether we should enable the adaptive sleep.-->
     <bool name="config_adaptive_sleep_available">true</bool>
 
+    <!-- Whether the device supports keyboard vibration -->
+    <bool name="config_keyboardVibrationSupported">true</bool>
+
     <!-- Fast brightness animation ramp rate in brightness units per second-->
     <integer name="config_brightness_ramp_rate_fast">4932</integer>
 
@@ -64,7 +67,6 @@
         <item>"/system_ext/priv-app/SystemUI/SystemUI.apk"</item>
         <item>"/system/bin/surfaceflinger"</item>
         <item>"/vendor/lib64/libcamxexternalformatutils.so"</item>
-        <item>"/vendor/lib64/libipebpsstriping.so"</item>
         <item>"/vendor/lib64/libCB.so"</item>
         <item>"/vendor/lib64/libgsl.so"</item>
     </string-array>
@@ -80,6 +82,9 @@
 
     <!-- Bytes that the PinnerService will pin for Home app -->
     <integer name="config_pinnerHomePinBytes">6291456</integer>
+
+    <!-- True if the device supports Sustained Performance Mode -->
+    <bool name="config_sustainedPerformanceModeSupported">true</bool>
 
     <!-- Minimum screen brightness setting allowed by power manager.
          -2 is invalid so setting will resort to int value specified above.
@@ -109,7 +114,12 @@
          brightness changes occur in response to an observed change in light level that exceeds the
          hysteresis threshold. -->
     <integer name="config_autoBrightnessBrighteningLightDebounce">1000</integer>
-    <integer name="config_autoBrightnessDarkeningLightDebounce">1000</integer>
+    <integer name="config_autoBrightnessDarkeningLightDebounce">2000</integer>
+
+    <!-- How long (ms) a manual brightness set is remembered by the adaptive
+         short-term model. AOSP default is 300000 (5 min). 15000 (15s) makes
+         a manual nudge nearly transient so the sensor curve takes back over. -->
+    <integer name="config_autoBrightnessShortTermModelTimeout">15000</integer>
 
     <!-- The maximum range of gamma adjustment possible using the screen
          auto-brightness adjustment setting. -->
@@ -861,6 +871,17 @@
          non-zero. -->
     <integer name="config_defaultPeakRefreshRate">120</integer>
 
+    <!-- Hold the panel at peak refresh rate during adaptive operation below
+         legacy brightness 55, independent of ambient light, to prevent
+         low-brightness luminance flicker. -->
+    <integer-array name="config_brightnessThresholdsOfPeakRefreshRate" translatable="false">
+        <item>55</item>
+    </integer-array>
+    <integer-array name="config_ambientThresholdsOfPeakRefreshRate" translatable="false">
+        <item>-1</item>
+    </integer-array>
+    <integer name="config_defaultRefreshRateInZone">120</integer>
+
     <!-- Whether the device enable the standalone (SA) mode of 5G NR.-->
     <bool name="config_telephony5gStandalone">true</bool>
 
@@ -915,13 +936,12 @@
 	<!-- If not zero, limits the internal screen recorder's framerate to the set value. -->
     <integer name="config_screenRecorderMaxFramerate">120</integer>
 
-    <!-- If not empty, sets the AVC codec profile level used for the internal screen recorder.
-    Possible values: 3, 3.1, 3.2, 4, 4.1, 4.2 -->
-    <string name="config_screenRecorderAVCProfileLevel" translatable="false">3.1</string>
-
     <!--Useful if you want to improve signal reception -->
     <bool name="config_ignoreRssnrSignalLevel">true</bool>
 
     <!-- System Info -->
     <integer name="config_sysCPUTempMultiplier">1000</integer>
+
+    <!-- Divisor PowerInsight applies to the battery current reading it samples. -->
+    <integer name="config_powerInsightCurrentDivisor">-1</integer>
 </resources>

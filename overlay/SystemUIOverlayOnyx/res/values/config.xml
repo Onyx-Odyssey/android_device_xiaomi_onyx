@@ -7,6 +7,9 @@
     <!-- Doze: does this device support STATE_DOZE?  -->
     <bool name="doze_display_state_supported">true</bool>
 
+    <!-- Doze: does the long press sensor need a proximity check? -->
+    <bool name="doze_long_press_proximity_check">true</bool>
+
     <!-- Should we vibrate on an icon animation of the shelf. This should only be active if the
      vibrator is capable of subtle vibrations -->
     <bool name="config_vibrateOnIconAnimation">true</bool>
@@ -17,6 +20,10 @@
 
     <!-- Preferred max refresh rate at keyguard, if supported by the display. -->
     <integer name="config_keyguardMaxRefreshRate">60</integer>
+
+    <!-- CPUInfoService CPU aggregate temperature sensor; cpu_therm reports millidegrees Celsius. -->
+    <string name="config_cpuTempSensor" translatable="false">/sys/class/thermal/thermal_zone56/temp</string>
+    <integer name="config_cpuTempDivider" translatable="false">1000</integer>
 
     <!-- FPSInfoService FPS node file path -->
     <string name="config_fpsInfoSysNode" translatable="false">/sys/class/drm/card0/card0-sde-crtc-0/measured_fps</string>
