@@ -370,7 +370,7 @@
             "Name": "sysDevicesSystemCpuCpu0CpufreqWaltHispeedLoad",
             "Path": "/sys/devices/system/cpu/cpu0/cpufreq/walt/hispeed_load",
             "Values": [
-                "90",
+                "95",
                 "99"
             ],
             "DefaultIndex": 0,
@@ -1025,7 +1025,7 @@
         {
             "PowerHint": "INTERACTION",
             "Node": "procSysWaltSchedBusyHystNs",
-            "Value": "99000000",
+            "Value": "3000000",
             "Duration": 0
         },
         {
@@ -1918,6 +1918,36 @@
             "Node": "ADPF_OTHER",
             "Duration": 0,
             "Value": "ADPF_LOW_POWER"
+        },
+        {
+            "PowerHint": "LOW_POWER",
+            "Type": "EndHint",
+            "Value": "INTERACTION"
+        },
+        {
+            "PowerHint": "LOW_POWER",
+            "Type": "EndHint",
+            "Value": "DISPLAY_UPDATE_IMMINENT"
+        },
+        {
+            "PowerHint": "LOW_POWER",
+            "Type": "EndHint",
+            "Value": "EXPENSIVE_RENDERING"
+        },
+        {
+            "PowerHint": "LOW_POWER",
+            "Type": "MaskHint",
+            "Value": "INTERACTION"
+        },
+        {
+            "PowerHint": "LOW_POWER",
+            "Type": "MaskHint",
+            "Value": "DISPLAY_UPDATE_IMMINENT"
+        },
+        {
+            "PowerHint": "LOW_POWER",
+            "Type": "MaskHint",
+            "Value": "EXPENSIVE_RENDERING"
         },
         {
             "PowerHint": "DISPLAY_INACTIVE",
