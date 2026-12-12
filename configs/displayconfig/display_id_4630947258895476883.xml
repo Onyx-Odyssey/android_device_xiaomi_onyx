@@ -38,7 +38,7 @@
         <thermalStatusLimit>critical</thermalStatusLimit>
         <!-- Low power mode limitation for HBM -->
         <allowInLowPowerMode>true</allowInLowPowerMode>
-        <minimumHdrPercentOfScreen>0</minimumHdrPercentOfScreen>
+        <minimumHdrPercentOfScreen>0.2</minimumHdrPercentOfScreen>
         <sdrHdrRatioMap>
             <point>
                 <sdrNits>2.0</sdrNits>
@@ -62,6 +62,16 @@
     <screenBrightnessRampIncreaseMaxMillis>2000</screenBrightnessRampIncreaseMaxMillis>
     <ambientLightHorizonLong>6000</ambientLightHorizonLong>
     <ambientLightHorizonShort>1000</ambientLightHorizonShort>
+    <ambientBrightnessChangeThresholds>
+        <brighteningThresholds>
+            <minimum>2</minimum>
+        </brighteningThresholds>
+    </ambientBrightnessChangeThresholds>
+    <ambientBrightnessChangeThresholdsIdle>
+        <brighteningThresholds>
+            <minimum>2</minimum>
+        </brighteningThresholds>
+    </ambientBrightnessChangeThresholdsIdle>
     <defaultDozeBrightness>0.06667</defaultDozeBrightness>
 </displayConfiguration>
 <!-- END Adapt_MIUIAdaptFrame-->
