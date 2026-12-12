@@ -2315,7 +2315,6 @@ vendor/lib64/vendor.xiaomi.hardware.display.mihwcextension-V1-ndk.so
 
 # Display (SDM)
 vendor/etc/clstc_config_library.xml
-vendor/etc/display/advanced_sf_offsets.xml
 vendor/etc/display/thermallevel_to_fps.xml
 vendor/lib64/libclstc_algorithm_adapter.so
 vendor/lib64/libclstc_gcp_adapter.so

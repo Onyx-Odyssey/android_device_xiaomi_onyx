@@ -1,3 +1,7 @@
+# Bluetooth
+persist.vendor.btstack.enable.twsplus=true
+persist.vendor.btstack.enable.twsplussho=true
+
 # CameraX
 ro.camerax.extensions.enabled=true
 
@@ -10,6 +14,9 @@ ro.product.mod_device=onyx_global
 
 # GPS
 persist.backup.ntpServer=0.pool.ntp.org
+
+# GPU
+ro.qcom.adreno.qgl.ShaderStorageImageExtendedFormats=0
 
 # HWUI
 debug.hwui.skia_tracing_enabled=false
@@ -26,6 +33,11 @@ ro.hwui.text_small_cache_height=1024
 ro.hwui.text_small_cache_width=1024
 ro.hwui.texture_cache_flushrate=0.4
 ro.hwui.texture_cache_size=72
+renderthread.skia.reduceopstasksplitting=true
+
+# Input
+ro.max.fling_velocity=20000
+ro.min.fling_velocity=160
 
 # Media
 media.stagefright.thumbnail.prefer_hw_codecs=true
@@ -38,14 +50,34 @@ ro.media.xml_variant.profiles=_tuna_v0
 ro.vendor.qti.va_aosp.support=1
 
 # Radio
+persist.data.iwlan.enable=true
+persist.data.iwlan.ipsec.ap=1
+persist.data.iwlan=1
+persist.dbg.ims_volte_enable=1
+persist.dbg.vonr_avail_ovr=1
+persist.radio.calls.on.ims=1
+persist.radio.data_con_rprt=1
+persist.radio.data_ltd_sys_ind=1
+persist.radio.is_vonr_enabled_0=true
+persist.radio.is_vonr_enabled_1=true
+persist.radio.nr_mode=3
+persist.radio.rat_on=combine
+persist.radio.VT_HYBRID_ENABLE=1
 persist.vendor.data.mode=concurrent
 ril.subscription.types=NV,RUIM
 telephony.lteOnCdmaDevice=1
 
 # Radio VoNR Calling
-persist.radio.is_vonr_enabled_0=true
-persist.radio.is_vonr_enabled_1=true
 persist.vendor.vonr_setting_support=1
 
 # WFD
 persist.debug.wfd.enable=1
+
+# Log
+persist.log.tag.AdrenoVK-0=S
+persist.log.tag.BackgroundInstallControlService=W
+persist.log.tag.Gralloc4=S
+persist.log.tag.PipelineWatcher=S
+persist.log.tag.SensorService=S
+persist.log.tag.vendor.qti.vibratorOL=S
+persist.log.tag.minksocket=S
