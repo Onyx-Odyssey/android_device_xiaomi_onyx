@@ -158,6 +158,7 @@ vendor.display.vds_allow_hwc=1
 vendor.gralloc.disable_ubwc=0
 vendor.gralloc.enable_logs=0
 vendor.gralloc.enable_snapalloc=1
+vendor.gralloc.use_dma_buf_heaps=1
 
 # IMS
 persist.dbg.volte_avail_ovr=1
