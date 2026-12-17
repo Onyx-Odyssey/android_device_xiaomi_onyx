@@ -131,6 +131,7 @@ ro.surface_flinger.max_virtual_display_dimension=4096
 ro.surface_flinger.prime_shader_cache.ultrahdr=1
 ro.surface_flinger.protected_contents=true
 ro.surface_flinger.set_display_power_timer_ms=0
+ro.surface_flinger.set_idle_timer_ms=1100
 ro.surface_flinger.set_touch_timer_ms=1100
 ro.surface_flinger.supports_background_blur=1
 ro.surface_flinger.support_kernel_idle_timer=true
@@ -260,9 +261,6 @@ debug.renderengine.vulkan=true
 debug.renderengine.graphite=true
 debug.renderengine.backend=skiavkthreaded
 debug.stagefright.renderengine.backend=threaded
-
-# Performance
-debug.performance.tuning=1
 
 # Logging
 persist.log.tag.Diag_Lib=S
