@@ -23,4 +23,6 @@ allow hal_audio_default vendor_persist_sensors_file:file { open read };
 allow hal_audio_default hal_mediaeventgatherservice_service:service_manager find;
 allow hal_audio_default hal_micharge_service:service_manager find;
 
-dontaudit hal_audio_default { default_prop audio_prop }:file read;
+# btaudio_offload_if.so probes persist.bluetooth.dfs.enable (bluetooth_prop);
+# AOSP neverallows vendor read on bluetooth_prop (falls back to "true").
+dontaudit hal_audio_default { default_prop audio_prop bluetooth_prop }:file read;
