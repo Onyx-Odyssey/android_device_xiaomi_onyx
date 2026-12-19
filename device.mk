@@ -143,6 +143,10 @@ PRODUCT_COPY_FILES += \
 # Dalvik
 $(call inherit-product, frameworks/native/build/phone-xhdpi-12288-dalvik-heap.mk)
 
+PRODUCT_PRODUCT_PROPERTIES += \
+    dalvik.vm.heaptargetutilization=0.5 \
+    dalvik.vm.heapmaxfree=64m
+
 PRODUCT_DEXPREOPT_SPEED_APPS += \
     Settings
 
