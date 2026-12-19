@@ -1872,6 +1872,21 @@
             "Value": "EXPENSIVE_RENDERING"
         },
         {
+            "PowerHint": "SUSTAINED_PERFORMANCE",
+            "Type": "MaskHint",
+            "Value": "COLD_LAUNCH"
+        },
+        {
+            "PowerHint": "SUSTAINED_PERFORMANCE",
+            "Type": "MaskHint",
+            "Value": "FLING"
+        },
+        {
+            "PowerHint": "SUSTAINED_PERFORMANCE",
+            "Type": "MaskHint",
+            "Value": "IME_OPEN"
+        },
+        {
             "PowerHint": "GAME",
             "Node": "ADPF_GAME",
             "Duration": 0,
@@ -1950,6 +1965,46 @@
             "Value": "EXPENSIVE_RENDERING"
         },
         {
+            "PowerHint": "LOW_POWER",
+            "Type": "EndHint",
+            "Value": "COLD_LAUNCH"
+        },
+        {
+            "PowerHint": "LOW_POWER",
+            "Type": "EndHint",
+            "Value": "FLING"
+        },
+        {
+            "PowerHint": "LOW_POWER",
+            "Type": "EndHint",
+            "Value": "INSTALL"
+        },
+        {
+            "PowerHint": "LOW_POWER",
+            "Type": "EndHint",
+            "Value": "IME_OPEN"
+        },
+        {
+            "PowerHint": "LOW_POWER",
+            "Type": "MaskHint",
+            "Value": "COLD_LAUNCH"
+        },
+        {
+            "PowerHint": "LOW_POWER",
+            "Type": "MaskHint",
+            "Value": "FLING"
+        },
+        {
+            "PowerHint": "LOW_POWER",
+            "Type": "MaskHint",
+            "Value": "INSTALL"
+        },
+        {
+            "PowerHint": "LOW_POWER",
+            "Type": "MaskHint",
+            "Value": "IME_OPEN"
+        },
+        {
             "PowerHint": "DISPLAY_INACTIVE",
             "Type": "EndHint",
             "Value": "INTERACTION"
@@ -1973,6 +2028,36 @@
             "PowerHint": "DISPLAY_INACTIVE",
             "Type": "MaskHint",
             "Value": "EXPENSIVE_RENDERING"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Type": "EndHint",
+            "Value": "COLD_LAUNCH"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Type": "EndHint",
+            "Value": "FLING"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Type": "EndHint",
+            "Value": "IME_OPEN"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Type": "MaskHint",
+            "Value": "COLD_LAUNCH"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Type": "MaskHint",
+            "Value": "FLING"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Type": "MaskHint",
+            "Value": "IME_OPEN"
         },
         {
             "PowerHint": "DISPLAY_INACTIVE",
@@ -2033,6 +2118,132 @@
             "Node": "PowerHALAudioState",
             "Duration": 0,
             "Value": "AUDIO_STREAMING_LOW_LATENCY"
+        },
+        {
+            "PowerHint": "COLD_LAUNCH",
+            "Node": "CPULittleClusterMinFreq",
+            "Duration": 2000,
+            "Value": "1516800"
+        },
+        {
+            "PowerHint": "COLD_LAUNCH",
+            "Node": "CPUMidClusterMinFreq",
+            "Duration": 2000,
+            "Value": "1516800"
+        },
+        {
+            "PowerHint": "COLD_LAUNCH",
+            "Node": "CPUGoldClusterMinFreq",
+            "Duration": 2000,
+            "Value": "1516800"
+        },
+        {
+            "PowerHint": "COLD_LAUNCH",
+            "Node": "CPUPrimeClusterMinFreq",
+            "Duration": 2000,
+            "Value": "1478400"
+        },
+        {
+            "PowerHint": "COLD_LAUNCH",
+            "Node": "UclampTAMin",
+            "Duration": 3000,
+            "Value": "60"
+        },
+        {
+            "PowerHint": "COLD_LAUNCH",
+            "Node": "UclampTALatency",
+            "Duration": 3000,
+            "Value": "1"
+        },
+        {
+            "PowerHint": "COLD_LAUNCH",
+            "Node": "L3MinFreq",
+            "Duration": 2000,
+            "Value": "1497600"
+        },
+        {
+            "PowerHint": "FLING",
+            "Node": "CPULittleClusterMinFreq",
+            "Duration": 1000,
+            "Value": "1286400"
+        },
+        {
+            "PowerHint": "FLING",
+            "Node": "CPUMidClusterMinFreq",
+            "Duration": 1000,
+            "Value": "1286400"
+        },
+        {
+            "PowerHint": "FLING",
+            "Node": "UclampTAMin",
+            "Duration": 1000,
+            "Value": "40"
+        },
+        {
+            "PowerHint": "FLING",
+            "Node": "GPUMinFreq",
+            "Duration": 1000,
+            "Value": "362000000"
+        },
+        {
+            "PowerHint": "FLING",
+            "Node": "L3MinFreq",
+            "Duration": 1000,
+            "Value": "1094400"
+        },
+        {
+            "PowerHint": "INSTALL",
+            "Node": "CPULittleClusterMinFreq",
+            "Duration": 10000,
+            "Value": "1286400"
+        },
+        {
+            "PowerHint": "INSTALL",
+            "Node": "CPUMidClusterMinFreq",
+            "Duration": 10000,
+            "Value": "1516800"
+        },
+        {
+            "PowerHint": "INSTALL",
+            "Node": "CPUGoldClusterMinFreq",
+            "Duration": 10000,
+            "Value": "1286400"
+        },
+        {
+            "PowerHint": "INSTALL",
+            "Node": "CPUBWMinFreq",
+            "Duration": 10000,
+            "Value": "1555200"
+        },
+        {
+            "PowerHint": "INSTALL",
+            "Node": "LLCCBWMinFreq",
+            "Duration": 10000,
+            "Value": "600000"
+        },
+        {
+            "PowerHint": "IME_OPEN",
+            "Node": "CPULittleClusterMinFreq",
+            "Duration": 500,
+            "Value": "1286400"
+        },
+        {
+            "PowerHint": "IME_OPEN",
+            "Node": "CPUMidClusterMinFreq",
+            "Duration": 500,
+            "Value": "1286400"
+        },
+        {
+            "PowerHint": "IME_OPEN",
+            "Node": "UclampTAMin",
+            "Duration": 500,
+            "Value": "40"
+        },
+        {
+            "PowerHint": "IME_OPEN",
+            "Node": "GPUMinFreq",
+            "Duration": 500,
+            "Value": "362000000"
         }
     ]
 }
