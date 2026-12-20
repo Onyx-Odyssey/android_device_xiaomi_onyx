@@ -729,6 +729,8 @@ blob_fixups: blob_fixups_user_type = {
     (
         'odm/firmware/o10u_nova_csot_thp_config.ini',
         'odm/firmware/o10u_nova_tm_thp_config.ini',
+        'recovery/root/vendor/odm/firmware/o10u_nova_csot_thp_config.ini',
+        'recovery/root/vendor/odm/firmware/o10u_nova_tm_thp_config.ini',
     ): blob_fixup()
         .regex_replace(r'(?m)^(\s*game_long_side_for_horizon)=\d+$', r'\1=20')
         .regex_replace(r'(?m)^(\s*game_short_size_for_horizon)=\d+$', r'\1=20')
