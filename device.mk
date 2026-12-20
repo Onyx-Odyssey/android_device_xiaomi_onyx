@@ -365,7 +365,6 @@ PRODUCT_PACKAGES += \
     Launcher3DeviceOverlayOnyx \
     LineageSDKOverlayOnyx \
     LineageSDKOverlayOnyxCN \
-    LineageSettingsOverlayOnyx \
     NfcOverlayOnyx \
     SettingsOverlayOnyx \
     SettingsProviderOverlayOnyx \
