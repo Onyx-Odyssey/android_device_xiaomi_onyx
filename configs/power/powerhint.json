@@ -115,10 +115,10 @@
             "SamplingWindow_I": 0,
             "SamplingWindow_D": 1,
             "UclampMin_On": true,
-            "UclampMin_Init": 80,
+            "UclampMin_Init": 32,
             "UclampMin_LoadUp": 128,
-            "UclampMin_LoadReset": 128,
-            "UclampMin_High": 256,
+            "UclampMin_LoadReset": 32,
+            "UclampMin_High": 192,
             "UclampMin_Low": 0,
             "ReportingRateLimitNs": 166666660,
             "TargetTimeFactor": 1.0,
@@ -878,7 +878,8 @@
                 "<AdpfConfig>:OTHER",
                 "<AdpfConfig>:APP",
                 "<AdpfConfig>:CHROME",
-                "<AdpfConfig>:SYSTEM_UI"
+                "<AdpfConfig>:SYSTEM_UI",
+                "<AdpfConfig>:SYSUI"
             ],
             "Values": [
                 "ADPF_DEFAULT",
@@ -1885,6 +1886,11 @@
             "PowerHint": "SUSTAINED_PERFORMANCE",
             "Type": "MaskHint",
             "Value": "IME_OPEN"
+        },
+        {
+            "PowerHint": "SUSTAINED_PERFORMANCE",
+            "Type": "MaskHint",
+            "Value": "INSTALL"
         },
         {
             "PowerHint": "GAME",
