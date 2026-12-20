@@ -344,8 +344,6 @@ service vendor.camera-wmfix /vendor/bin/sh /vendor/bin/init.camera.wmfix.sh
     disabled
     oneshot
 
-service cnss-daemon /system/vendor/bin/cnss-daemon -n -l --max_file_count 3 --max_file_size 20
-
 service loc_launcher /system/vendor/bin/loc_launcher
     class late_start
     user gps

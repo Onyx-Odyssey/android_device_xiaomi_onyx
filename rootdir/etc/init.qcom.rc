@@ -476,7 +476,7 @@ service qmiproxy /system/bin/qmiproxy
     group radio diag
     disabled
 
-service cnss-daemon /system/vendor/bin/cnss-daemon -n -l
+service cnss-daemon /system/vendor/bin/cnss-daemon -n -l --max_file_count 3 --max_file_size 20
     class late_start
     user system
     group system inet net_admin wifi
