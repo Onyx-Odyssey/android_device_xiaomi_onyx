@@ -753,6 +753,10 @@ blob_fixups: blob_fixups_user_type = {
             'fd 7b 45 a9 ff 43 02 91 c8 0b 80 d2 01 00 00 d4',
         ),
 
+    'vendor/etc/libnfc-nxp.conf': blob_fixup()
+        .regex_replace(r'(?m)^(NXPLOG_[A-Z_]+_LOGLEVEL)=0x0[34](\s*)$', r'\1=0x01\2')
+        .regex_replace(r'(?m)^(NFC_DEBUG_ENABLED)=1(\s*)$', r'\1=0\2'),
+
     'vendor/lib64/libagm.so': blob_fixup()
         .replace_needed(
             'libaudioroute.so',
