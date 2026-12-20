@@ -698,6 +698,28 @@ blob_fixups: blob_fixups_user_type = {
         .regex_replace(r'(?m)^SUPL_WIFI=BASIC$', 'SUPL_WIFI=DISABLED')
         .regex_replace(r'(?m)^WIFI_SUPPLICANT_INFO=BASIC$', 'WIFI_SUPPLICANT_INFO=DISABLED'),
 
+    'odm/etc/usecaseKvManager.xml': blob_fixup()
+        .regex_replace(
+            r'(<keys_and_values StreamType="PAL_STREAM_VOIP_TX" CustomConfig="(?:dual-mic|quad-mic|nn-sm)")>>',
+            r'\1>',
+        )
+        .regex_replace(
+            r'(<devicepp id="PAL_DEVICE_IN_SPEAKER_MIC">\n)',
+            r'\1'
+            '            <keys_and_values StreamType="PAL_STREAM_LOW_LATENCY,PAL_STREAM_ULTRA_LOW_LATENCY">\n'
+            '                <!-- DEVICETX - SPEAKER_MIC -->\n'
+            '                <graph_kv key="0xA3000000" value="0xA3000001"/>\n'
+            '                <!-- DEVICEPP_TX - DEVICEPP_TX_RECORDING_DUALADC -->\n'
+            '                <graph_kv key="0xAD000000" value="0xAD000200"/>\n'
+            '            </keys_and_values>\n'
+            '            <keys_and_values StreamType="PAL_STREAM_LOW_LATENCY,PAL_STREAM_ULTRA_LOW_LATENCY" CustomConfig="dual-mic">\n'
+            '                <!-- DEVICETX - SPEAKER_MIC -->\n'
+            '                <graph_kv key="0xA3000000" value="0xA3000001"/>\n'
+            '                <!-- DEVICEPP_TX - DEVICEPP_TX_AUDIO_FLUENCE_ENDFIRE -->\n'
+            '                <graph_kv key="0xAD000000" value="0xAD000003"/>\n'
+            '            </keys_and_values>\n',
+        ),
+
     (
         'odm/firmware/o10u_nova_csot_thp_config.ini',
         'odm/firmware/o10u_nova_tm_thp_config.ini',
