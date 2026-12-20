@@ -245,7 +245,6 @@ wifi.aware.interface=wifi-aware0
 
 # HWUI
 debug.sf.adpf_refresh_rate_hint=true
-debug.hwui.target_cpu_time_percent=30
 debug.hwui.renderer=skiavk
 debug.hwui.show_overdraw=false
 debug.hwui.use_triple_buffering=true
