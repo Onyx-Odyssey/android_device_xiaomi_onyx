@@ -2,9 +2,6 @@
 persist.vendor.btstack.enable.twsplus=true
 persist.vendor.btstack.enable.twsplussho=true
 
-# CameraX
-ro.camerax.extensions.enabled=true
-
 # CNE
 persist.vendor.cne.feature=1
 
