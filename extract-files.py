@@ -693,6 +693,12 @@ blob_fixups: blob_fixups_user_type = {
             need_tmp_dir=False,
         ),
 
+    'odm/etc/audio/sku_tuna/resourcemanager_tuna_mtp.xml': blob_fixup()
+        .regex_replace(
+            r'(<usecase>\n\s*<name>PAL_STREAM_VOIP_RX</name>\n\s*<bit_width>16</bit_width>\n\s*)<priority>3</priority>(\n\s*<channels>2</channels>\n\s*<snd_device_name>speaker</snd_device_name>)',
+            r'\1<priority>2</priority>\2',
+        ),
+
     'odm/etc/izat_device.conf': blob_fixup()
         .regex_replace(r'(?m)^FREE_WIFI_SCAN_INJECT=BASIC$', 'FREE_WIFI_SCAN_INJECT=DISABLED')
         .regex_replace(r'(?m)^SUPL_WIFI=BASIC$', 'SUPL_WIFI=DISABLED')
