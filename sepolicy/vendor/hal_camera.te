@@ -18,7 +18,6 @@ allow hal_camera_client hal_camera_aon_service:service_manager find;
 allow hal_camera_client hal_dynamic_camera_service:service_manager find;
 allow hal_camera_client vendor_intentaware_service:service_manager find;
 allow hal_camera_client hal_quickcamera_service:service_manager find;
-allow hal_camera_default camera_persist_file:dir search;
 allow hal_camera_default camlog_device:chr_file { ioctl open read write };
 allow hal_camera_default hal_dynamic_camera_service:service_manager find;
 allow hal_camera_default vendor_intentaware_service:service_manager { add find };
