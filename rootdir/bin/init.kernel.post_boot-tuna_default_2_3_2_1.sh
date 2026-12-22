@@ -80,6 +80,8 @@ if [ -d /proc/sys/walt ]; then
 	# Setting b.L scheduler parameters
 	echo 95 95 95 > /proc/sys/walt/sched_upmigrate
 	echo 85 85 85 > /proc/sys/walt/sched_downmigrate
+	echo 0 > /proc/sys/walt/sched_min_task_util_for_uclamp
+	echo 0 > /proc/sys/walt/sched_min_task_util_for_boost
 	echo 80 > /proc/sys/walt/sched_group_downmigrate
 	echo 90 > /proc/sys/walt/sched_group_upmigrate
 	echo 1 > /proc/sys/walt/sched_walt_rotate_big_tasks
