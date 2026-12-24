@@ -690,7 +690,7 @@
                 "51",
                 "0"
             ],
-            "DefaultIndex": 0,
+            "DefaultIndex": 1,
             "ResetOnInit": true
         },
         {
@@ -1589,12 +1589,6 @@
         },
         {
             "PowerHint": "INTERACTION",
-            "Node": "GPUIdleTimer",
-            "Duration": 0,
-            "Value": "2000"
-        },
-        {
-            "PowerHint": "INTERACTION",
             "Node": "UclampTAMin",
             "Duration": 0,
             "Value": "50"
@@ -1667,19 +1661,7 @@
         },
         {
             "PowerHint": "INTERACTION",
-            "Node": "GPUMinFreq",
-            "Duration": 0,
-            "Value": "362000000"
-        },
-        {
-            "PowerHint": "INTERACTION",
             "Node": "procSysWaltSchedMinTaskUtilForColocation",
-            "Duration": 0,
-            "Value": "0"
-        },
-        {
-            "PowerHint": "INTERACTION",
-            "Node": "procSysWaltSchedMinTaskUtilForBoost",
             "Duration": 0,
             "Value": "0"
         },
@@ -1801,7 +1783,7 @@
             "PowerHint": "LAUNCH",
             "Node": "GPUIdleTimer",
             "Duration": 2000,
-            "Value": "5000"
+            "Value": "80"
         },
         {
             "PowerHint": "LAUNCH",
@@ -2187,12 +2169,6 @@
         },
         {
             "PowerHint": "FLING",
-            "Node": "GPUMinFreq",
-            "Duration": 1000,
-            "Value": "362000000"
-        },
-        {
-            "PowerHint": "FLING",
             "Node": "L3MinFreq",
             "Duration": 1000,
             "Value": "1094400"
@@ -2244,12 +2220,6 @@
             "Node": "UclampTAMin",
             "Duration": 500,
             "Value": "40"
-        },
-        {
-            "PowerHint": "IME_OPEN",
-            "Node": "GPUMinFreq",
-            "Duration": 500,
-            "Value": "362000000"
         }
     ]
 }
