@@ -193,7 +193,7 @@
         <value>1785600</value>
         <value>1920000</value>
         <value>2054400</value>
-        <value>2129600</value>
+        <value>2169600</value>
         <value>2284800</value>
         <value>2400000</value>
         <value>2515200</value>
@@ -202,6 +202,7 @@
         <value>2841600</value>
         <value>2956800</value>
         <value>3014400</value>
+        <value>3168000</value>
         <value>3206400</value>
     </array>
     <array name="cpu.core_power.cluster3">
@@ -226,6 +227,7 @@
         <value>774.76</value>
         <value>901.79</value>
         <value>1023.28</value>
+        <value>1069.48</value>
         <value>1081.03</value>
     </array>
     <item name="battery.capacity">7550</item>
