@@ -703,6 +703,10 @@ blob_fixups: blob_fixups_user_type = {
         .regex_replace(
             r'(<usecase>\n\s*<name>PAL_STREAM_VOIP_RX</name>\n\s*<bit_width>16</bit_width>\n\s*)<priority>3</priority>(\n\s*<channels>2</channels>\n\s*<snd_device_name>speaker</snd_device_name>)',
             r'\1<priority>2</priority>\2',
+        )
+        .regex_replace(
+            r'(<name>PAL_STREAM_VOIP_TX</name>\s*<policies>\s*<ec_ref>\s*)(?!\s*<disabled_stream>PAL_STREAM_LOW_LATENCY)',
+            r'\1<disabled_stream>PAL_STREAM_LOW_LATENCY</disabled_stream>\n                        <disabled_stream>PAL_STREAM_ULTRA_LOW_LATENCY</disabled_stream>\n                        <disabled_stream>PAL_STREAM_VOIP_RX</disabled_stream>\n                        ',
         ),
 
     'odm/etc/izat_device.conf': blob_fixup()
