@@ -36,8 +36,6 @@ on fs
     restorecon_recursive /mnt/rescue
 
 on boot
-    setprop persist.bluetooth.a2dp_offload.disabled false
-
     # Disable periodic per-bio F2FS iostat sampling on /data
     write /dev/sys/fs/by-name/userdata/iostat_enable 0
 

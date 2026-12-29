@@ -143,11 +143,6 @@ PRODUCT_COPY_FILES += \
 # Dalvik
 $(call inherit-product, frameworks/native/build/phone-xhdpi-12288-dalvik-heap.mk)
 
-# Dex2oat (Compile SystemServer & SystemUI on device with `speed`)
-PRODUCT_SYSTEM_PROPERTIES += \
-    dalvik.vm.systemservercompilerfilter=speed \
-    dalvik.vm.systemuicompilerfilter=speed
-
 PRODUCT_DEXPREOPT_SPEED_APPS += \
     Settings
 
