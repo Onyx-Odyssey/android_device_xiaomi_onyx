@@ -218,7 +218,7 @@ class ThermalService : Service() {
         if (screenOn && defaultDisplayOn && !keyguardLocked) {
             thermalUtils.setThermalProfile(currentApp)
         } else {
-            thermalUtils.setDefaultThermalProfile()
+            thermalUtils.setScreenOffThermalProfile()
         }
     }
 

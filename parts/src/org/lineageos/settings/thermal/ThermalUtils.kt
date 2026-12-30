@@ -37,7 +37,7 @@ private constructor(
             if (value) {
                 startService()
             } else {
-                setDefaultThermalProfile()
+                setScreenOffThermalProfile()
                 stopService()
             }
         }
@@ -150,6 +150,11 @@ private constructor(
         FileUtils.writeLine(THERMAL_SCONFIG, ThermalState.DEFAULT.config)
     }
 
+    fun setScreenOffThermalProfile() {
+        Logging.d(TAG, "setScreenOffThermalProfile")
+        FileUtils.writeLine(THERMAL_SCONFIG, SCREEN_OFF_CHARGING_CONFIG)
+    }
+
     fun setThermalProfile(packageName: String) {
         if (packageName.isEmpty()) {
             Logging.d(TAG, "setThermalProfile: packageName is empty")
@@ -208,21 +213,21 @@ private constructor(
         val prefix: String,
         @StringRes val label: Int,
     ) {
-        // Scenario ids from onyx's own thermald map: 6 NOLIMITS, 5 PHONE,
+        // Scenario ids from onyx's own thermald map: 0 NORMAL, 6 NOLIMITS, 5 PHONE,
         // 15 CAMERA, 18 TGAME, 19 MGAME, 10 NAVIGATION, 14 VIDEOCHAT, 11 VIDEO.
-        // Use 19 (MGAME, matching init.onyx.rc) for DEFAULT/BROWSER instead of 0
-        // (NORMAL): thermal-normal.conf sets Screen-OFF [MONITOR-BAT] targets to 0
-        // and relies on [SIC-BAT] (usb_online), which causes unthrottled charging up
-        // to ~47C when the screen is off without kernel multi-charge support.
+        // Screen-ON DEFAULT and BROWSER use 0 (NORMAL) so everyday apps do not
+        // run under the relaxed MGAME curve; ThermalService switches to 19
+        // (MGAME) while the screen is off/locked to avoid thermal-normal.conf's
+        // unthrottled Screen-OFF [MONITOR-BAT] charging behavior.
         BENCHMARK(0, "6", "thermal.benchmark=", R.string.thermal_benchmark),
-        BROWSER(1, "19", "thermal.browser=", R.string.thermal_browser),
+        BROWSER(1, "0", "thermal.browser=", R.string.thermal_browser),
         CAMERA(2, "15", "thermal.camera=", R.string.thermal_camera),
         DIALER(3, "5", "thermal.dialer=", R.string.thermal_dialer),
         GAMING(4, "18", "thermal.gaming=", R.string.thermal_gaming),
         NAVIGATION(5, "10", "thermal.navigation=", R.string.thermal_navigation),
         VIDEOCALL(6, "14", "thermal.streaming=", R.string.thermal_streaming),
         VIDEO(7, "11", "thermal.video=", R.string.thermal_video),
-        DEFAULT(8, "19", "thermal.default=", R.string.thermal_default),
+        DEFAULT(8, "0", "thermal.default=", R.string.thermal_default),
     }
 
     companion object {
@@ -231,6 +236,7 @@ private constructor(
         private const val THERMAL_ENABLED = "thermal_enabled"
 
         private const val THERMAL_SCONFIG = "/sys/class/thermal/thermal_message/sconfig"
+        private const val SCREEN_OFF_CHARGING_CONFIG = "19"
 
         private val DEFAULT_VALUE = ThermalState.values().joinToString(":") { "${it.prefix}," }
 
