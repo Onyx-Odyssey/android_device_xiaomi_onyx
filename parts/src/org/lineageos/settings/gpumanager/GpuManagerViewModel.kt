@@ -15,11 +15,13 @@ import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.lineageos.settings.thermallimiter.ThermalLimiter
 
@@ -42,10 +44,10 @@ class GpuManagerViewModel(application: Application) : AndroidViewModel(applicati
 
     private val _uiState = MutableStateFlow(GpuState())
     val uiState: StateFlow<GpuState> = _uiState.asStateFlow()
+    private var telemetryJob: Job? = null
 
     init {
         loadInitialState()
-        startPeriodicUpdates()
     }
 
     private fun loadInitialState() {
@@ -61,9 +63,15 @@ class GpuManagerViewModel(application: Application) : AndroidViewModel(applicati
         updateDynamicInfo()
     }
 
-    private fun startPeriodicUpdates() {
-        viewModelScope.launch {
-            while (true) {
+    fun setTelemetryActive(active: Boolean) {
+        if (!active) {
+            telemetryJob?.cancel()
+            telemetryJob = null
+            return
+        }
+        if (telemetryJob?.isActive == true) return
+        telemetryJob = viewModelScope.launch {
+            while (isActive) {
                 updateDynamicInfo()
                 delay(2000)
             }
