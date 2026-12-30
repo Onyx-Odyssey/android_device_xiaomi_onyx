@@ -54,8 +54,7 @@ public class ThermalLimiter {
     public static final int TEMP_MIN = 35;
     public static final int TEMP_MAX = 60;
 
-    private static final int INTERVAL_IDLE = 4000;
-    private static final int INTERVAL_SCREEN_OFF = 30000;
+    private static final int INTERVAL_STOP_POLLING = -1;
     private static final int INTERVAL_RETRY = 1000;
 
     // Onyx SM8735 (2+3+2+1) CPU clusters (policy0, policy2, policy5, policy7)
@@ -155,7 +154,9 @@ public class ThermalLimiter {
             public void run() {
                 if (!mIsMonitoring) return;
                 int nextInterval = checkThermals();
-                mHandler.postDelayed(this, nextInterval);
+                if (nextInterval > 0) {
+                    mHandler.postDelayed(this, nextInterval);
+                }
             }
         };
 
@@ -175,7 +176,7 @@ public class ThermalLimiter {
 
         unregisterScreenReceiver();
         unregisterTaskStackListener();
-        resetFrequencies();
+        releaseThrottle();
         Log.i(TAG, "ThermalLimiter monitoring stopped");
     }
 
@@ -288,14 +289,20 @@ public class ThermalLimiter {
     }
 
     private static int checkThermals() {
-        if (!isInteractive()) {
-            return INTERVAL_SCREEN_OFF;
+        if (!isInteractive() || mContext == null) {
+            releaseThrottle();
+            return INTERVAL_STOP_POLLING;
+        }
+
+        if (getSelectedApps(mContext).isEmpty()) {
+            releaseThrottle();
+            return INTERVAL_STOP_POLLING;
         }
 
         final String foreground = getForegroundPackage();
         if (foreground == null || !isPackageThrottled(foreground)) {
             releaseThrottle();
-            return INTERVAL_IDLE;
+            return INTERVAL_STOP_POLLING;
         }
 
         final Integer temperature = getBatteryTemperature();
@@ -552,6 +559,13 @@ public class ThermalLimiter {
 
     private static void registerTaskStackListener() {
         mTaskStackListener = new TaskStackListener() {
+            @Override
+            public void onTaskFocusChanged(int taskId, boolean focused) {
+                if (focused) {
+                    onTaskStackChanged();
+                }
+            }
+
             @Override
             public void onTaskStackChanged() {
                 if (mIsMonitoring && mHandler != null && mThermalMonitor != null) {

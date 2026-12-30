@@ -247,6 +247,7 @@ class DeviceExtrasViewModel(application: Application) : AndroidViewModel(applica
             if (selected) set.add(packageName) else set.remove(packageName)
             current.copy(selectedApps = set)
         },
+        afterSuccess = { ThermalLimiter.requestImmediateCheck() },
     ) {
         if (selected) PerAppProfiles.bind(context, packageName)
         val packages = ThermalLimiter.getSelectedApps(context).toMutableSet()
