@@ -24,10 +24,34 @@ CAP=${CAP:-128}
 umask 022
 [ -d "$WM" ] || exit 0
 
+# Avoid toybox find, which opens "." (rootfs under init) and triggers harmless
+# rootfs dir read denials when invoked from vendor_qti_init_shell.
+fix_tree() {
+    local root="$1"
+    local p
+    [ -d "$root" ] || return 0
+    chmod 2755 "$root" 2>/dev/null
+    for p in "$root"/* "$root"/.*; do
+        case "${p##*/}" in .|..) continue ;; esac
+        [ -L "$p" ] && continue
+        [ -d "$p" ] && fix_tree "$p"
+    done
+    set --
+    for p in "$root"/* "$root"/.*; do
+        case "${p##*/}" in .|..) continue ;; esac
+        [ -L "$p" ] && continue
+        if [ -f "$p" ]; then
+            set -- "$@" "$p"
+        fi
+    done
+    if [ "$#" -gt 0 ]; then
+        chmod 0644 "$@" 2>/dev/null
+    fi
+}
+
 for d in "$WM" "$FN"; do
     [ -d "$d" ] || continue
-    find "$d" -type d ! -perm -o+rx -exec chmod 2755 {} + 2>/dev/null
-    find "$d" -type f ! -perm -o+r -exec chmod 0644 {} + 2>/dev/null
+    fix_tree "$d"
 done
 
 for dir in "$WM"/*/*/; do
