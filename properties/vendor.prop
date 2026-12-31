@@ -190,7 +190,6 @@ wifi.aware.interface=wifi-aware0
 
 # RenderEngine
 debug.renderengine.vulkan=true
-debug.stagefright.renderengine.backend=threaded
 
 # Logging
 persist.log.tag.Diag_Lib=S
