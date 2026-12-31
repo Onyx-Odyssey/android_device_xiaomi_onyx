@@ -31,15 +31,34 @@ import com.xiaomi.settings.display.ColorService;
 public class BootCompletedReceiver extends BroadcastReceiver {
     private static final boolean DEBUG = false;
     private static final String TAG = "XiaomiParts";
+    private static final java.util.concurrent.ExecutorService sExecutor =
+            new java.util.concurrent.ThreadPoolExecutor(
+                    0, 1, 10L, java.util.concurrent.TimeUnit.SECONDS,
+                    new java.util.concurrent.LinkedBlockingQueue<>(),
+                    runnable -> new Thread(runnable, "XiaomiPartsBoot"));
 
     @Override
     public void onReceive(final Context context, Intent intent) {
-        if (DEBUG) Log.i(TAG, "Received intent: " + intent.getAction());
-        switch (intent.getAction()) {
-            case Intent.ACTION_LOCKED_BOOT_COMPLETED -> handleLockedBootCompleted(context);
-            case Intent.ACTION_BOOT_COMPLETED -> handleBootCompleted();
-            default -> {}
+        if (intent == null || intent.getAction() == null) return;
+        final String action = intent.getAction();
+        if (DEBUG) Log.i(TAG, "Received intent: " + action);
+        if (!Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(action)
+                && !Intent.ACTION_BOOT_COMPLETED.equals(action)) {
+            return;
         }
+        final PendingResult pendingResult = goAsync();
+        sExecutor.execute(() -> {
+            try {
+                switch (action) {
+                    case Intent.ACTION_LOCKED_BOOT_COMPLETED ->
+                        handleLockedBootCompleted(context);
+                    case Intent.ACTION_BOOT_COMPLETED -> handleBootCompleted();
+                    default -> {}
+                }
+            } finally {
+                pendingResult.finish();
+            }
+        });
     }
 
     private void handleLockedBootCompleted(Context context) {
