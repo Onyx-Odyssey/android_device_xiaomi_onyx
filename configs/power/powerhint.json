@@ -2133,6 +2133,12 @@
         },
         {
             "PowerHint": "FLING",
+            "Node": "UclampFGMin",
+            "Duration": 1000,
+            "Value": "30"
+        },
+        {
+            "PowerHint": "FLING",
             "Node": "L3MinFreq",
             "Duration": 1000,
             "Value": "1094400"
