@@ -4,7 +4,7 @@
             "Name": "ADPF_DEFAULT",
             "PID_On": true,
             "PID_Po": 4.0,
-            "PID_Pu": 1.5,
+            "PID_Pu": 3.0,
             "PID_I": 0.001,
             "PID_I_Init": 0,
             "PID_I_High": 512,
@@ -21,15 +21,15 @@
             "UclampMin_High": 640,
             "UclampMin_Low": 0,
             "ReportingRateLimitNs": 8333333,
-            "TargetTimeFactor": 1.0,
-            "StaleTimeFactor": 10.0,
+            "TargetTimeFactor": 0.95,
+            "StaleTimeFactor": 5.0,
             "GpuBoost": false
         },
         {
             "Name": "ADPF_SF",
             "PID_On": true,
             "PID_Po": 4.0,
-            "PID_Pu": 2.0,
+            "PID_Pu": 3.0,
             "PID_I": 0.001,
             "PID_I_Init": 0,
             "PID_I_High": 512,
@@ -46,15 +46,15 @@
             "UclampMin_High": 640,
             "UclampMin_Low": 0,
             "ReportingRateLimitNs": 8333333,
-            "TargetTimeFactor": 1.0,
-            "StaleTimeFactor": 10.0,
+            "TargetTimeFactor": 0.95,
+            "StaleTimeFactor": 5.0,
             "GpuBoost": false
         },
         {
             "Name": "ADPF_HWUI",
             "PID_On": true,
             "PID_Po": 4.0,
-            "PID_Pu": 1.5,
+            "PID_Pu": 3.0,
             "PID_I": 0.001,
             "PID_I_Init": 0,
             "PID_I_High": 512,
@@ -71,8 +71,8 @@
             "UclampMin_High": 640,
             "UclampMin_Low": 0,
             "ReportingRateLimitNs": 8333333,
-            "TargetTimeFactor": 1.0,
-            "StaleTimeFactor": 10.0,
+            "TargetTimeFactor": 0.95,
+            "StaleTimeFactor": 5.0,
             "GpuBoost": false
         },
         {
@@ -645,9 +645,10 @@
             "Values": [
                 "1066000",
                 "600000",
+                "533000",
                 "350000"
             ],
-            "DefaultIndex": 2,
+            "DefaultIndex": 3,
             "ResetOnInit": true
         },
         {
@@ -658,9 +659,10 @@
                 "1497600",
                 "1209600",
                 "1094400",
+                "998400",
                 "364800"
             ],
-            "DefaultIndex": 4,
+            "DefaultIndex": 5,
             "ResetOnInit": true
         },
         {
@@ -1039,67 +1041,67 @@
             "PowerHint": "LAUNCH",
             "Node": "procSysWaltSchedBoost",
             "Value": "1",
-            "Duration": 2000
+            "Duration": 1500
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "sysKernelMsmPerformanceParametersCpuMaxFreq",
             "Value": "0:2016000 1:2016000 2:3014400 3:3014400 4:3014400 5:2803200 6:2803200",
-            "Duration": 2000
+            "Duration": 1500
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "sysDevicesSystemCpuCpufreqPolicy0WaltAdaptiveHighFreq",
             "Value": "1632000",
-            "Duration": 2000
+            "Duration": 1500
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "sysDevicesSystemCpuCpufreqPolicy2WaltAdaptiveHighFreq",
             "Value": "1632000",
-            "Duration": 2000
+            "Duration": 1500
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "sysDevicesSystemCpuCpufreqPolicy5WaltAdaptiveHighFreq",
             "Value": "1728000",
-            "Duration": 2000
+            "Duration": 1500
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "sysDevicesSystemCpuCpufreqPolicy0WaltAdaptiveLowFreq",
             "Value": "1401600",
-            "Duration": 2000
+            "Duration": 1500
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "sysDevicesSystemCpuCpufreqPolicy2WaltAdaptiveLowFreq",
             "Value": "1286400",
-            "Duration": 2000
+            "Duration": 1500
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "sysDevicesSystemCpuCpufreqPolicy5WaltAdaptiveLowFreq",
             "Value": "1516800",
-            "Duration": 2000
+            "Duration": 1500
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "sysDevicesSystemCpuCpufreqPolicy0WaltAdaptiveLevel1",
             "Value": "1190400",
-            "Duration": 2000
+            "Duration": 1500
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "sysDevicesSystemCpuCpufreqPolicy2WaltAdaptiveLevel1",
             "Value": "1056000",
-            "Duration": 2000
+            "Duration": 1500
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "sysDevicesSystemCpuCpufreqPolicy5WaltAdaptiveLevel1",
             "Value": "1190400",
-            "Duration": 2000
+            "Duration": 1500
         },
         {
             "PowerHint": "CAMERA_STREAMING_LOW",
@@ -1609,12 +1611,12 @@
             "PowerHint": "INTERACTION",
             "Node": "CPUBWMinFreq",
             "Duration": 0,
-            "Value": "1708000"
+            "Value": "1555200"
         },
         {
             "PowerHint": "INTERACTION",
             "Node": "L3MinFreq",
-            "Value": "1094400",
+            "Value": "998400",
             "Duration": 0
         },
         {
@@ -1645,7 +1647,7 @@
             "PowerHint": "INTERACTION",
             "Node": "LLCCBWMinFreq",
             "Duration": 0,
-            "Value": "600000"
+            "Value": "533000"
         },
         {
             "PowerHint": "INTERACTION",
@@ -1692,92 +1694,92 @@
         {
             "PowerHint": "LAUNCH",
             "Node": "UclampTAMin",
-            "Duration": 3000,
+            "Duration": 2500,
             "Value": "40"
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "UclampTALatency",
-            "Duration": 3000,
+            "Duration": 2500,
             "Value": "1"
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "UclampFGMin",
-            "Duration": 3000,
-            "Value": "50"
+            "Duration": 2500,
+            "Value": "40"
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "CPUBWHystTriggerCount",
-            "Duration": 2000,
+            "Duration": 1500,
             "Value": "0"
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "CPUBWHystLength",
-            "Duration": 2000,
+            "Duration": 1500,
             "Value": "0"
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "CPUBWHistMemory",
-            "Duration": 2000,
+            "Duration": 1500,
             "Value": "0"
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "CPUBWMinFreq",
-            "Duration": 2000,
+            "Duration": 1500,
             "Value": "3686400"
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "sysDevicesSystemCpuBusDcvsLlcc240b7400QcomBwmonLlccHystTriggerCount",
-            "Duration": 2000,
+            "Duration": 1500,
             "Value": "0"
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "sysDevicesSystemCpuBusDcvsLlcc240b7400QcomBwmonLlccHystLength",
-            "Duration": 2000,
+            "Duration": 1500,
             "Value": "0"
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "sysDevicesSystemCpuBusDcvsLlcc240b7400QcomBwmonLlccHistMemory",
-            "Duration": 2000,
+            "Duration": 1500,
             "Value": "0"
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "LLCCBWMinFreq",
-            "Duration": 2000,
+            "Duration": 1500,
             "Value": "1066000"
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "L3MinFreq",
             "Value": "1497600",
-            "Duration": 2000
+            "Duration": 1500
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "GPUMinFreq",
-            "Duration": 2000,
+            "Duration": 1500,
             "Value": "510000000"
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "GPUIdleTimer",
-            "Duration": 2000,
+            "Duration": 1500,
             "Value": "80"
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "devCpuDmaLatency",
             "Value": "1",
-            "Duration": 2000
+            "Duration": 1000
         },
         {
             "PowerHint": "EXPENSIVE_RENDERING",
@@ -1788,7 +1790,7 @@
         {
             "PowerHint": "LAUNCH",
             "Node": "sysDevicesSystemCpuBusDcvsLlcc240b7400QcomBwmonLlccMaxFreq",
-            "Duration": 2000,
+            "Duration": 1500,
             "Value": "1211200"
         },
         {
@@ -1796,6 +1798,18 @@
             "Node": "PowerHALRenderingState",
             "Duration": 0,
             "Value": "EXPENSIVE_RENDERING"
+        },
+        {
+            "PowerHint": "EXPENSIVE_RENDERING",
+            "Node": "GPUMinFreq",
+            "Duration": 0,
+            "Value": "510000000"
+        },
+        {
+            "PowerHint": "EXPENSIVE_RENDERING",
+            "Node": "L3MinFreq",
+            "Duration": 0,
+            "Value": "998400"
         },
         {
             "PowerHint": "SUSTAINED_PERFORMANCE",
