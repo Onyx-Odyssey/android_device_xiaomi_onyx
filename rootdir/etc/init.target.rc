@@ -104,10 +104,6 @@ on late-fs
 
 on post-fs-data
     mkdir /vendor/data/tombstones 0771 system system
-    # Enable WLAN cold boot calibration. cnss2 loads from vendor.modprobe,
-    # which runs in the background and can still be loading it here.
-    wait /sys/kernel/cnss/fs_ready 10
-    write /sys/kernel/cnss/fs_ready 1
 
 on early-boot
     setprop ro.surface_flinger.supports_background_blur ${vendor.display.supports_background_blur}

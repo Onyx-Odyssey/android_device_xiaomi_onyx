@@ -23,11 +23,6 @@ on early-boot
     mkdir /data/vendor/modem 0777 root root
     mkdir /data/vendor/modem/diag_logs 0777 root root
 
-    # Wait (1 second at most) for 'fs_ready' entry to be created
-    wait /sys/kernel/cnss/fs_ready 1
-    # Enable WLAN cold boot calibration
-    write /sys/kernel/cnss/fs_ready 1
-
     # Fingerprint
     chown system graphics /sys/bus/platform/devices/soc:xiaomi_fingerprint/fingerdown
     chmod 0664 /sys/bus/platform/devices/soc:xiaomi_fingerprint/fingerdown
@@ -257,7 +252,6 @@ on property:dev.bootcomplete=1
 
 # Enable SSR recovery across remoteproc subsystems
 on property:persist.vendor.ssr.restart_level=ALL_ENABLE
-    write /sys/kernel/cnss/recovery 3
     write /sys/devices/platform/soc/3000000.remoteproc-adsp/remoteproc/remoteproc0/recovery enabled
     write /sys/devices/platform/soc/32300000.remoteproc-cdsp/remoteproc/remoteproc1/recovery enabled
     write /sys/devices/platform/soc/4080000.remoteproc-mss/remoteproc/remoteproc2/recovery enabled
@@ -265,7 +259,6 @@ on property:persist.vendor.ssr.restart_level=ALL_ENABLE
 
 # Disable SSR recovery across remoteproc subsystems
 on property:persist.vendor.ssr.restart_level=ALL_DISABLE
-    write /sys/kernel/cnss/recovery 0
     write /sys/devices/platform/soc/3000000.remoteproc-adsp/remoteproc/remoteproc0/recovery disabled
     write /sys/devices/platform/soc/32300000.remoteproc-cdsp/remoteproc/remoteproc1/recovery disabled
     write /sys/devices/platform/soc/4080000.remoteproc-mss/remoteproc/remoteproc2/recovery disabled
