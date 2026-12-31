@@ -120,6 +120,17 @@ class CoreControlActivity : PartsComposeActivity() {
 private const val TAG = "CoreControl"
 private const val NUM_CORES = 8
 
+private data class CoreSnapshot(
+    val online: Map<Int, Boolean>,
+    val toggleable: Map<Int, Boolean>,
+    val overallUsage: Int?,
+    val cpuTempCelsius: Double?,
+    val perCore: Map<Int, Pair<Long?, Int?>>,
+)
+
+private fun isCoreToggleable(core: Int): Boolean =
+    FileUtils.fileExists("/sys/devices/system/cpu/cpu$core/online")
+
 private fun isCoreOnline(core: Int): Boolean {
     val path = "/sys/devices/system/cpu/cpu$core/online"
     if (!FileUtils.fileExists(path)) {
@@ -150,7 +161,7 @@ private fun canOfflineCore(core: Int, coreStates: Map<Int, Boolean>): Boolean {
     if (core in 0 until LITTLE_CORES) {
         var onlineCount = 0
         for (i in 0 until LITTLE_CORES) {
-            if (i != core && (coreStates[i] ?: isCoreOnline(i))) {
+            if (i != core && (coreStates[i] ?: true)) {
                 onlineCount++
             }
         }
@@ -163,6 +174,7 @@ private fun canOfflineCore(core: Int, coreStates: Map<Int, Boolean>): Boolean {
 @Composable
 fun CoreControlScreen(onBackPressed: () -> Unit) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     val showTitle by remember {
         derivedStateOf {
@@ -173,7 +185,14 @@ fun CoreControlScreen(onBackPressed: () -> Unit) {
     val coreStates = remember {
         mutableStateMapOf<Int, Boolean>().apply {
             for (i in 0 until NUM_CORES) {
-                put(i, isCoreOnline(i))
+                put(i, true)
+            }
+        }
+    }
+    val coreToggleable = remember {
+        mutableStateMapOf<Int, Boolean>().apply {
+            for (i in 0 until NUM_CORES) {
+                put(i, true)
             }
         }
     }
@@ -181,6 +200,31 @@ fun CoreControlScreen(onBackPressed: () -> Unit) {
     var overallUsage by remember { mutableStateOf<Int?>(null) }
     var cpuTempCelsius by remember { mutableStateOf<Double?>(null) }
     var isResumed by remember { mutableStateOf(false) }
+
+    val toggleCore: (Int, Boolean) -> Unit = { core, desired ->
+        if (!desired && !canOfflineCore(core, coreStates)) {
+            Toast.makeText(
+                context,
+                "At least 1 little core must remain online",
+                Toast.LENGTH_SHORT
+            ).show()
+        } else {
+            scope.launch {
+                val (success, currentOnline) = withContext(Dispatchers.IO) {
+                    val ok = setCoreOnline(core, desired)
+                    ok to if (ok) desired else isCoreOnline(core)
+                }
+                coreStates[core] = currentOnline
+                if (!success) {
+                    Toast.makeText(
+                        context,
+                        "Failed to change Core $core state",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+    }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -203,6 +247,11 @@ fun CoreControlScreen(onBackPressed: () -> Unit) {
         var firstPass = true
         while (isActive) {
             val snapshot = withContext(Dispatchers.IO) {
+                val toggleable = if (firstPass) {
+                    (0 until NUM_CORES).associateWith { isCoreToggleable(it) }
+                } else {
+                    emptyMap()
+                }
                 val online = (0 until NUM_CORES).associateWith { isCoreOnline(it) }
                 val newSample = KernelManagerUtils.sampleCpuStats()
                 val usage = newSample?.overallUsageSince(prevSample)
@@ -217,15 +266,16 @@ fun CoreControlScreen(onBackPressed: () -> Unit) {
                 }
                 prevSample = newSample
                 val temp = KernelManagerUtils.getPeakCpuTempCelsius()
-                Triple(online, usage to temp, perCore)
+                CoreSnapshot(online, toggleable, usage, temp, perCore)
             }
-            snapshot.first.forEach { (cpu, online) -> coreStates[cpu] = online }
-            snapshot.third.forEach { (cpu, metrics) ->
+            snapshot.toggleable.forEach { (cpu, avail) -> coreToggleable[cpu] = avail }
+            snapshot.online.forEach { (cpu, online) -> coreStates[cpu] = online }
+            snapshot.perCore.forEach { (cpu, metrics) ->
                 val oldLoad = coreTelemetry[cpu]?.second
                 coreTelemetry[cpu] = metrics.first to (metrics.second ?: if (metrics.first != null) oldLoad else null)
             }
-            snapshot.second.first?.let { overallUsage = it }
-            cpuTempCelsius = snapshot.second.second
+            snapshot.overallUsage?.let { overallUsage = it }
+            cpuTempCelsius = snapshot.cpuTempCelsius
             delay(if (firstPass) 250L else 2000L)
             firstPass = false
         }
@@ -363,34 +413,14 @@ fun CoreControlScreen(onBackPressed: () -> Unit) {
                     Column {
                         for (i in 0 until LITTLE_CORES) {
                             val isOnline = coreStates[i] ?: true
-                            val isToggleable = FileUtils.fileExists("/sys/devices/system/cpu/cpu$i/online")
+                            val isToggleable = coreToggleable[i] ?: true
                             CoreRowItem(
                                 coreIndex = i,
                                 title = "Core $i",
                                 subtitle = buildCoreSubtitle(isToggleable, isOnline, coreTelemetry[i]),
                                 isOnline = isOnline,
                                 enabled = isToggleable,
-                                onCheckedChange = { desired ->
-                                    if (!desired && !canOfflineCore(i, coreStates)) {
-                                        Toast.makeText(
-                                            context,
-                                            "At least 1 little core must remain online",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                    } else {
-                                        val success = setCoreOnline(i, desired)
-                                        if (success) {
-                                            coreStates[i] = desired
-                                        } else {
-                                            coreStates[i] = isCoreOnline(i)
-                                            Toast.makeText(
-                                                context,
-                                                "Failed to change Core $i state",
-                                                Toast.LENGTH_SHORT
-                                            ).show()
-                                        }
-                                    }
-                                }
+                                onCheckedChange = { desired -> toggleCore(i, desired) }
                             )
 
                             if (i < LITTLE_CORES - 1) {
@@ -421,34 +451,14 @@ fun CoreControlScreen(onBackPressed: () -> Unit) {
                     Column {
                         for (i in LITTLE_CORES..PRIME_CORE) {
                             val isOnline = coreStates[i] ?: true
-                            val isToggleable = FileUtils.fileExists("/sys/devices/system/cpu/cpu$i/online")
+                            val isToggleable = coreToggleable[i] ?: true
                             CoreRowItem(
                                 coreIndex = i,
                                 title = if (i == PRIME_CORE) "Core $i (Prime)" else "Core $i (Big)",
                                 subtitle = buildCoreSubtitle(isToggleable, isOnline, coreTelemetry[i]),
                                 isOnline = isOnline,
                                 enabled = isToggleable,
-                                onCheckedChange = { desired ->
-                                    if (!desired && !canOfflineCore(i, coreStates)) {
-                                        Toast.makeText(
-                                            context,
-                                            "At least 1 little core must remain online",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                    } else {
-                                        val success = setCoreOnline(i, desired)
-                                        if (success) {
-                                            coreStates[i] = desired
-                                        } else {
-                                            coreStates[i] = isCoreOnline(i)
-                                            Toast.makeText(
-                                                context,
-                                                "Failed to change Core $i state",
-                                                Toast.LENGTH_SHORT
-                                            ).show()
-                                        }
-                                    }
-                                }
+                                onCheckedChange = { desired -> toggleCore(i, desired) }
                             )
 
                             if (i < 7) {

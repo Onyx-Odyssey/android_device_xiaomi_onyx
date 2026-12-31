@@ -15,6 +15,7 @@ import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,12 +24,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import org.lineageos.settings.thermallimiter.ThermalLimiter
 
 class GpuManagerViewModel(application: Application) : AndroidViewModel(application) {
 
     private val gpuUtils = GpuManagerUtils()
     private val prefs = application.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val stateMutex = Mutex()
 
     data class GpuState(
         val gpuModel: String = "",
@@ -42,26 +47,64 @@ class GpuManagerViewModel(application: Application) : AndroidViewModel(applicati
         val applyOnBoot: Boolean = false
     )
 
+    private data class GpuStaticInfo(
+        val gpuModel: String,
+        val currentMaxFreq: String,
+        val availableFrequencies: List<String>,
+        val busSplit: Boolean,
+        val dynamic: GpuDynamicInfo,
+    )
+
+    private data class GpuDynamicInfo(
+        val currentFreq: String,
+        val busyPercentage: String,
+        val temperature: String,
+        val thermalPowerLevel: String,
+    )
+
     private val _uiState = MutableStateFlow(GpuState())
     val uiState: StateFlow<GpuState> = _uiState.asStateFlow()
     private var telemetryJob: Job? = null
 
     init {
-        loadInitialState()
+        viewModelScope.launch {
+            stateMutex.withLock {
+                loadInitialStateLocked()
+            }
+        }
     }
 
-    private fun loadInitialState() {
-        _uiState.update {
-            it.copy(
+    private suspend fun loadInitialStateLocked() {
+        val loaded = withContext(Dispatchers.IO) {
+            GpuStaticInfo(
                 gpuModel = gpuUtils.getGpuModel(),
                 currentMaxFreq = gpuUtils.getCurrentMaxFrequency(),
                 availableFrequencies = gpuUtils.getAvailableFrequencies()?.toList() ?: emptyList(),
                 busSplit = gpuUtils.getBusSplit(),
-                applyOnBoot = prefs.getBoolean(PREF_APPLY_ON_BOOT, false)
+                dynamic = readDynamicInfo(),
             )
         }
-        updateDynamicInfo()
+        _uiState.update {
+            it.copy(
+                gpuModel = loaded.gpuModel,
+                currentMaxFreq = loaded.currentMaxFreq,
+                availableFrequencies = loaded.availableFrequencies,
+                currentFreq = loaded.dynamic.currentFreq,
+                busyPercentage = loaded.dynamic.busyPercentage,
+                temperature = loaded.dynamic.temperature,
+                thermalPowerLevel = loaded.dynamic.thermalPowerLevel,
+                busSplit = loaded.busSplit,
+                applyOnBoot = prefs.getBoolean(PREF_APPLY_ON_BOOT, false),
+            )
+        }
     }
+
+    private fun readDynamicInfo(): GpuDynamicInfo = GpuDynamicInfo(
+        currentFreq = gpuUtils.getCurrentFrequency(),
+        busyPercentage = gpuUtils.getGpuBusyPercentage(),
+        temperature = gpuUtils.getGpuTemperature(),
+        thermalPowerLevel = gpuUtils.getThermalPowerLevel(),
+    )
 
     fun setTelemetryActive(active: Boolean) {
         if (!active) {
@@ -78,13 +121,14 @@ class GpuManagerViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    private fun updateDynamicInfo() {
+    private suspend fun updateDynamicInfo() {
+        val dynamic = withContext(Dispatchers.IO) { readDynamicInfo() }
         _uiState.update {
             it.copy(
-                currentFreq = gpuUtils.getCurrentFrequency(),
-                busyPercentage = gpuUtils.getGpuBusyPercentage(),
-                temperature = gpuUtils.getGpuTemperature(),
-                thermalPowerLevel = gpuUtils.getThermalPowerLevel()
+                currentFreq = dynamic.currentFreq,
+                busyPercentage = dynamic.busyPercentage,
+                temperature = dynamic.temperature,
+                thermalPowerLevel = dynamic.thermalPowerLevel,
             )
         }
     }
@@ -105,26 +149,37 @@ class GpuManagerViewModel(application: Application) : AndroidViewModel(applicati
 
     fun applySettings() {
         val state = _uiState.value
-        gpuUtils.setMaxFrequency(state.currentMaxFreq)
-        gpuUtils.setBusSplit(state.busSplit)
+        viewModelScope.launch {
+            stateMutex.withLock {
+                withContext(Dispatchers.IO) {
+                    gpuUtils.setMaxFrequency(state.currentMaxFreq)
+                    gpuUtils.setBusSplit(state.busSplit)
 
-        prefs.edit()
-            .putString(PREF_MAX_FREQ, state.currentMaxFreq)
-            .putBoolean(PREF_BUS_SPLIT, state.busSplit)
-            .apply()
+                    prefs.edit()
+                        .putString(PREF_MAX_FREQ, state.currentMaxFreq)
+                        .putBoolean(PREF_BUS_SPLIT, state.busSplit)
+                        .apply()
 
-        ThermalLimiter.refreshCeilings()
-
-        // Read back so the UI shows what the kernel accepted, not what was requested.
-        loadInitialState()
+                    ThermalLimiter.refreshCeilings()
+                }
+                // Read back so the UI shows what the kernel accepted, not what was requested.
+                loadInitialStateLocked()
+            }
+        }
     }
 
     fun resetSettings() {
-        val keepApplyOnBoot = prefs.getBoolean(PREF_APPLY_ON_BOOT, false)
-        prefs.edit().clear().putBoolean(PREF_APPLY_ON_BOOT, keepApplyOnBoot).apply()
-        gpuUtils.resetToDefaults()
-        ThermalLimiter.refreshCeilings()
-        loadInitialState()
+        viewModelScope.launch {
+            stateMutex.withLock {
+                withContext(Dispatchers.IO) {
+                    val keepApplyOnBoot = prefs.getBoolean(PREF_APPLY_ON_BOOT, false)
+                    prefs.edit().clear().putBoolean(PREF_APPLY_ON_BOOT, keepApplyOnBoot).apply()
+                    gpuUtils.resetToDefaults()
+                    ThermalLimiter.refreshCeilings()
+                }
+                loadInitialStateLocked()
+            }
+        }
     }
 
     companion object {

@@ -24,6 +24,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.lineageos.settings.thermallimiter.ThermalLimiter
 
@@ -56,33 +58,45 @@ class KernelManagerViewModel(application: Application) : AndroidViewModel(applic
     private var discoveredClusters: List<KernelManagerUtils.Cluster> = emptyList()
     private var telemetryJob: Job? = null
     private var prevStatSample: KernelManagerUtils.CpuStatSample? = null
+    private val stateMutex = Mutex()
 
     init {
         loadSettings()
     }
 
     fun loadSettings() {
-        val govs = KernelManagerUtils.getAvailableGovernors()
-        val discovered = KernelManagerUtils.getClusters()
-        discoveredClusters = discovered
-        val firstPolicy = discovered.firstOrNull()?.policy ?: 0
+        viewModelScope.launch {
+            stateMutex.withLock {
+                loadSettingsLocked()
+            }
+        }
+    }
 
-        val clusters = discovered.map { cluster ->
-            val existing = _state.value.clusters.firstOrNull { it.policy == cluster.policy }
-            ClusterState(
-                policy = cluster.policy,
-                label = cluster.label,
-                availableFreqs = KernelManagerUtils.getAvailableFrequencies(cluster.policy) ?: emptyList(),
-                maxFreq = KernelManagerUtils.getCurrentMaxFrequency(cluster.policy),
-                currentFreqKhz = existing?.currentFreqKhz,
-                tempCelsius = existing?.tempCelsius,
-            )
+    private suspend fun loadSettingsLocked() {
+        val existingClusters = _state.value.clusters
+        val (govs, currentGov, clusters) = withContext(Dispatchers.IO) {
+            val availGovs = KernelManagerUtils.getAvailableGovernors()
+            val discovered = KernelManagerUtils.getClusters()
+            discoveredClusters = discovered
+            val firstPolicy = discovered.firstOrNull()?.policy ?: 0
+            val loadedClusters = discovered.map { cluster ->
+                val existing = existingClusters.firstOrNull { it.policy == cluster.policy }
+                ClusterState(
+                    policy = cluster.policy,
+                    label = cluster.label,
+                    availableFreqs = KernelManagerUtils.getAvailableFrequencies(cluster.policy) ?: emptyList(),
+                    maxFreq = KernelManagerUtils.getCurrentMaxFrequency(cluster.policy),
+                    currentFreqKhz = existing?.currentFreqKhz,
+                    tempCelsius = existing?.tempCelsius,
+                )
+            }
+            Triple(availGovs, KernelManagerUtils.getCurrentGovernor(firstPolicy), loadedClusters)
         }
 
         _state.update {
             it.copy(
                 availableGovernors = govs,
-                currentGovernor = KernelManagerUtils.getCurrentGovernor(firstPolicy),
+                currentGovernor = currentGov,
                 clusters = clusters,
                 applyOnBoot = prefs.getBoolean(PREF_APPLY_ON_BOOT, false),
             )
@@ -166,26 +180,37 @@ class KernelManagerViewModel(application: Application) : AndroidViewModel(applic
 
     fun applySettings() {
         val s = state.value
-        KernelManagerUtils.setGovernor(s.currentGovernor)
-        val editor = prefs.edit().putString(PREF_GOVERNOR, s.currentGovernor)
-        for (cluster in s.clusters) {
-            KernelManagerUtils.setMaxFrequency(cluster.policy, cluster.maxFreq)
-            editor.putString(maxKey(cluster.policy), cluster.maxFreq)
+        viewModelScope.launch {
+            stateMutex.withLock {
+                withContext(Dispatchers.IO) {
+                    KernelManagerUtils.setGovernor(s.currentGovernor)
+                    val editor = prefs.edit().putString(PREF_GOVERNOR, s.currentGovernor)
+                    for (cluster in s.clusters) {
+                        KernelManagerUtils.setMaxFrequency(cluster.policy, cluster.maxFreq)
+                        editor.putString(maxKey(cluster.policy), cluster.maxFreq)
+                    }
+                    editor.apply()
+
+                    ThermalLimiter.refreshCeilings()
+                }
+                // Read back so the UI shows what the kernel accepted, not what was requested.
+                loadSettingsLocked()
+            }
         }
-        editor.apply()
-
-        ThermalLimiter.refreshCeilings()
-
-        // Read back so the UI shows what the kernel accepted, not what was requested.
-        loadSettings()
     }
 
     fun resetSettings() {
-        val keepApplyOnBoot = prefs.getBoolean(PREF_APPLY_ON_BOOT, false)
-        prefs.edit().clear().putBoolean(PREF_APPLY_ON_BOOT, keepApplyOnBoot).apply()
-        KernelManagerUtils.resetToDefaults()
-        ThermalLimiter.refreshCeilings()
-        loadSettings()
+        viewModelScope.launch {
+            stateMutex.withLock {
+                withContext(Dispatchers.IO) {
+                    val keepApplyOnBoot = prefs.getBoolean(PREF_APPLY_ON_BOOT, false)
+                    prefs.edit().clear().putBoolean(PREF_APPLY_ON_BOOT, keepApplyOnBoot).apply()
+                    KernelManagerUtils.resetToDefaults()
+                    ThermalLimiter.refreshCeilings()
+                }
+                loadSettingsLocked()
+            }
+        }
     }
 
     companion object {
