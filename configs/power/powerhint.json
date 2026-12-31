@@ -940,18 +940,6 @@
             "Value": "5000"
         },
         {
-            "PowerHint": "EXPENSIVE_RENDERING",
-            "Node": "UclampTAMin",
-            "Duration": 0,
-            "Value": "60"
-        },
-        {
-            "PowerHint": "EXPENSIVE_RENDERING",
-            "Node": "UclampFGMin",
-            "Duration": 0,
-            "Value": "30"
-        },
-        {
             "PowerHint": "DISPLAY_UPDATE_IMMINENT",
             "Node": "UclampTAMin",
             "Duration": 120,
