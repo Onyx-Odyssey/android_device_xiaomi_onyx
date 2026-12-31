@@ -21,7 +21,7 @@
     <integer name="config_keyguardMaxRefreshRate">120</integer>
 
     <!-- CPUInfoService CPU aggregate temperature sensor; cpu_therm reports millidegrees Celsius. -->
-    <string name="config_cpuTempSensor" translatable="false">/sys/class/thermal/thermal_zone56/temp</string>
+    <string name="config_cpuTempSensor" translatable="false">/sys/class/thermal/thermal_zone57/temp</string>
     <integer name="config_cpuTempDivider" translatable="false">1000</integer>
 
     <!-- FPSInfoService FPS node file path -->
