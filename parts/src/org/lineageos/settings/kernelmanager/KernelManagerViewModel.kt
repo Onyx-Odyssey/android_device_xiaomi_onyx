@@ -41,12 +41,20 @@ data class ClusterState(
 
 data class KernelState(
     val availableGovernors: List<String> = emptyList(),
+    val activeGovernor: String = "",
     val currentGovernor: String = "",
     val clusters: List<ClusterState> = emptyList(),
     val applyOnBoot: Boolean = false,
     val cpuUsagePercent: Int? = null,
     val cpuTempCelsius: Double? = null,
     val peakFreqKhz: Long? = null,
+)
+
+private data class LoadedKernelState(
+    val availableGovernors: List<String>,
+    val activeGovernor: String,
+    val currentGovernor: String,
+    val clusters: List<ClusterState>,
 )
 
 class KernelManagerViewModel(application: Application) : AndroidViewModel(application) {
@@ -74,11 +82,19 @@ class KernelManagerViewModel(application: Application) : AndroidViewModel(applic
 
     private suspend fun loadSettingsLocked() {
         val existingClusters = _state.value.clusters
-        val (govs, currentGov, clusters) = withContext(Dispatchers.IO) {
+        val loaded = withContext(Dispatchers.IO) {
             val availGovs = KernelManagerUtils.getAvailableGovernors()
             val discovered = KernelManagerUtils.getClusters()
             discoveredClusters = discovered
-            val firstPolicy = discovered.firstOrNull()?.policy ?: 0
+            val onlineGovs = discovered
+                .filter { KernelManagerUtils.isClusterOnline(it) }
+                .map { KernelManagerUtils.getCurrentGovernor(it.policy) }
+            val primaryGov = onlineGovs.firstOrNull() ?: KernelManagerUtils.DEFAULT_GOVERNOR
+            val activeLabel = if (onlineGovs.distinct().size <= 1) {
+                primaryGov
+            } else {
+                "$primaryGov (mixed)"
+            }
             val loadedClusters = discovered.map { cluster ->
                 val existing = existingClusters.firstOrNull { it.policy == cluster.policy }
                 ClusterState(
@@ -90,14 +106,15 @@ class KernelManagerViewModel(application: Application) : AndroidViewModel(applic
                     tempCelsius = existing?.tempCelsius,
                 )
             }
-            Triple(availGovs, KernelManagerUtils.getCurrentGovernor(firstPolicy), loadedClusters)
+            LoadedKernelState(availGovs, activeLabel, primaryGov, loadedClusters)
         }
 
         _state.update {
             it.copy(
-                availableGovernors = govs,
-                currentGovernor = currentGov,
-                clusters = clusters,
+                availableGovernors = loaded.availableGovernors,
+                activeGovernor = loaded.activeGovernor,
+                currentGovernor = loaded.currentGovernor,
+                clusters = loaded.clusters,
                 applyOnBoot = prefs.getBoolean(PREF_APPLY_ON_BOOT, false),
             )
         }
@@ -174,42 +191,62 @@ class KernelManagerViewModel(application: Application) : AndroidViewModel(applic
 
     fun setApplyOnBoot(enabled: Boolean) {
         _state.update { it.copy(applyOnBoot = enabled) }
-        prefs.edit().putBoolean(PREF_APPLY_ON_BOOT, enabled).apply()
+        val s = state.value
+        val editor = prefs.edit().putBoolean(PREF_APPLY_ON_BOOT, enabled)
+        if (enabled && !prefs.contains(PREF_GOVERNOR) && s.activeGovernor.isNotEmpty()) {
+            val seedGov = s.activeGovernor.substringBefore(" ")
+            editor.putString(PREF_GOVERNOR, seedGov)
+        }
+        editor.apply()
         ThermalLimiter.refreshCeilings()
     }
 
-    fun applySettings() {
+    fun applySettings(onComplete: (Boolean) -> Unit = {}) {
         val s = state.value
         viewModelScope.launch {
-            stateMutex.withLock {
-                withContext(Dispatchers.IO) {
-                    KernelManagerUtils.setGovernor(s.currentGovernor)
-                    val editor = prefs.edit().putString(PREF_GOVERNOR, s.currentGovernor)
-                    for (cluster in s.clusters) {
-                        KernelManagerUtils.setMaxFrequency(cluster.policy, cluster.maxFreq)
-                        editor.putString(maxKey(cluster.policy), cluster.maxFreq)
+            val applied = stateMutex.withLock {
+                val ok = withContext(Dispatchers.IO) {
+                    val govOk = KernelManagerUtils.setGovernor(s.currentGovernor)
+                    val editor = prefs.edit()
+                    if (govOk) {
+                        editor.putString(PREF_GOVERNOR, s.currentGovernor)
                     }
-                    editor.apply()
+                    var freqOk = true
+                    for (cluster in s.clusters) {
+                        if (!KernelManagerUtils.isClusterOnline(cluster.policy)) continue
+                        if (KernelManagerUtils.setMaxFrequency(cluster.policy, cluster.maxFreq)) {
+                            editor.putString(maxKey(cluster.policy), cluster.maxFreq)
+                        } else {
+                            freqOk = false
+                        }
+                    }
+                    editor.commit()
 
                     ThermalLimiter.refreshCeilings()
+                    govOk && freqOk
                 }
                 // Read back so the UI shows what the kernel accepted, not what was requested.
                 loadSettingsLocked()
+                ok
             }
+            onComplete(applied)
         }
     }
 
-    fun resetSettings() {
+    fun resetSettings(onComplete: (Boolean) -> Unit = {}) {
         viewModelScope.launch {
-            stateMutex.withLock {
-                withContext(Dispatchers.IO) {
+            val resetOk = stateMutex.withLock {
+                val ok = withContext(Dispatchers.IO) {
                     val keepApplyOnBoot = prefs.getBoolean(PREF_APPLY_ON_BOOT, false)
-                    prefs.edit().clear().putBoolean(PREF_APPLY_ON_BOOT, keepApplyOnBoot).apply()
-                    KernelManagerUtils.resetToDefaults()
+                    prefs.edit().clear().putBoolean(PREF_APPLY_ON_BOOT, keepApplyOnBoot).commit()
+                    val res = KernelManagerUtils.resetToDefaults()
                     ThermalLimiter.refreshCeilings()
+                    res
                 }
                 loadSettingsLocked()
+                ok
             }
+            onComplete(resetOk)
         }
     }
 

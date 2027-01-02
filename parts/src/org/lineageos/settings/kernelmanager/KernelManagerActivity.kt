@@ -181,8 +181,13 @@ fun KernelManagerScreen(
                 ExtendedFloatingActionButton(
                     onClick = {
                         scope.launch { haptic.click() }
-                        viewModel.applySettings()
-                        Toast.makeText(context, R.string.settings_applied, Toast.LENGTH_SHORT).show()
+                        viewModel.applySettings { success ->
+                            Toast.makeText(
+                                context,
+                                if (success) R.string.settings_applied else R.string.device_setting_error,
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
                     },
                     icon = { Icon(Icons.Default.Check, contentDescription = "Apply") },
                     text = {
@@ -232,6 +237,7 @@ fun KernelManagerScreen(
                 AnimatedEntrance(visible = visible, index = 1, skipAnimation = entranceDone) {
                     GovernorSelectionCard(
                         governors = state.availableGovernors,
+                        activeGovernor = state.activeGovernor,
                         currentGovernor = state.currentGovernor,
                         onGovernorSelected = viewModel::updateGovernor
                     )
@@ -270,8 +276,13 @@ fun KernelManagerScreen(
                         containerColor = MaterialTheme.colorScheme.errorContainer,
                         contentColor = MaterialTheme.colorScheme.onErrorContainer,
                         onClick = {
-                            viewModel.resetSettings()
-                            Toast.makeText(context, R.string.settings_reset, Toast.LENGTH_SHORT).show()
+                            viewModel.resetSettings { success ->
+                                Toast.makeText(
+                                    context,
+                                    if (success) R.string.settings_reset else R.string.device_setting_error,
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
                         }
                     )
                 }
@@ -425,6 +436,7 @@ fun AnimatedEntrance(
 @Composable
 fun GovernorSelectionCard(
     governors: List<String>,
+    activeGovernor: String,
     currentGovernor: String,
     onGovernorSelected: (String) -> Unit
 ) {
@@ -439,9 +451,7 @@ fun GovernorSelectionCard(
     )
 
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .animateContentSize(ExpressiveMotion.spatialDefault()),
+        modifier = Modifier.fillMaxWidth(),
         shape = ExpressiveShapes.ShapeExtraLarge,
         colors = CardDefaults.cardColors(containerColor = containerColor)
     ) {
@@ -470,7 +480,10 @@ fun GovernorSelectionCard(
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    AnimatedContent(targetState = currentGovernor, label = "govAnim") { gov ->
+                    AnimatedContent(
+                        targetState = activeGovernor.ifEmpty { currentGovernor },
+                        label = "govAnim"
+                    ) { gov ->
                         Text(
                             text = "Active: $gov",
                             style = MaterialTheme.typography.bodySmall,
@@ -490,6 +503,8 @@ fun GovernorSelectionCard(
                     value = currentGovernor,
                     onValueChange = {},
                     readOnly = true,
+                    enabled = governors.isNotEmpty(),
+                    singleLine = true,
                     label = { Text("Select Governor") },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                     modifier = Modifier

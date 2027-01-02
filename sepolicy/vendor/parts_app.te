@@ -11,3 +11,6 @@ allow parts_app vendor_gpu_config_file:file r_file_perms;
 
 # QSPM backs GPU Manager; register as an official client so the service find is legal under qcom's neverallow.
 hal_client_domain(parts_app, vendor_hal_qspmhal)
+
+# Wait for QTI post-boot setup (vendor.powerhal.init=1) before restoring CPU settings on boot
+get_prop(parts_app, vendor_power_prop)

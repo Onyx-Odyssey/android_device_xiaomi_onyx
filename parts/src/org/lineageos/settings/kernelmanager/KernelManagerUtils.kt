@@ -11,6 +11,7 @@
 
 package org.lineageos.settings.kernelmanager
 
+import android.util.Log
 import java.io.File
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -23,6 +24,7 @@ import kotlin.math.roundToInt
  * assuming a fixed two-cluster topology.
  */
 object KernelManagerUtils {
+    private const val TAG = "KernelManagerUtils"
     internal const val DEFAULT_GOVERNOR = "walt"
 
     private const val CPU_BASE_PATH = "/sys/devices/system/cpu/cpufreq/policy"
@@ -153,9 +155,37 @@ object KernelManagerUtils {
             .sortedBy { it.toLongOrNull() ?: Long.MAX_VALUE }
     }
 
+    private fun isCpuOnline(cpu: Int): Boolean {
+        val onlineFile = File("/sys/devices/system/cpu/cpu$cpu/online")
+        return !onlineFile.exists() || runCatching { onlineFile.readText().trim() == "1" }.getOrDefault(true)
+    }
+
+    fun isClusterOnline(cluster: Cluster): Boolean {
+        if (cluster.cores.isNotEmpty()) {
+            return cluster.cores.any { isCpuOnline(it) }
+        }
+        // An inactive policy returns -EBUSY on related_cpus/affected_cpus when all of its cores are offline.
+        if (!isCpuOnline(cluster.policy)) return false
+        val affectedFile = File("$CPU_BASE_PATH${cluster.policy}/affected_cpus")
+        if (!affectedFile.exists()) return true
+        return runCatching { affectedFile.readText().trim().isNotEmpty() }.getOrDefault(false)
+    }
+
+    fun isClusterOnline(policy: Int): Boolean {
+        val cores = runCatching {
+            File("$CPU_BASE_PATH$policy/related_cpus").readText()
+                .trim()
+                .split(Regex("\\s+"))
+                .mapNotNull { it.toIntOrNull() }
+        }.getOrDefault(emptyList())
+        return isClusterOnline(Cluster(policy, cores, "Cluster $policy"))
+    }
+
     fun getCurrentGovernor(cluster: Int): String {
         return runCatching {
             readFile(CPU_BASE_PATH + cluster + SCALING_GOVERNOR).trim()
+        }.onFailure {
+            Log.w(TAG, "Failed to read governor for policy$cluster", it)
         }.getOrDefault(DEFAULT_GOVERNOR)
     }
 
@@ -292,26 +322,52 @@ object KernelManagerUtils {
         return ((100.0 * (dTotal - dIdle) / dTotal).roundToInt()).coerceIn(0, 100)
     }
 
-    fun setGovernor(governor: String) {
-        for (cluster in getClusters()) {
-            runCatching { writeFile(CPU_BASE_PATH + cluster.policy + SCALING_GOVERNOR, governor) }
+    fun setGovernor(governor: String): Boolean {
+        val clusters = getClusters()
+        if (clusters.isEmpty()) return false
+
+        var activeCount = 0
+        var allApplied = true
+        for (cluster in clusters) {
+            if (!isClusterOnline(cluster)) {
+                Log.i(TAG, "Skipping governor write for offline policy${cluster.policy}")
+                continue
+            }
+            activeCount++
+            val path = CPU_BASE_PATH + cluster.policy + SCALING_GOVERNOR
+            val written = runCatching { writeFile(path, governor) }
+                .onFailure { Log.w(TAG, "Failed to write governor '$governor' to $path", it) }
+                .isSuccess
+            val actual = runCatching { readFile(path).trim() }.getOrNull()
+            if (!written || actual != governor) {
+                Log.w(TAG, "Governor mismatch on policy${cluster.policy}: wanted='$governor', actual='$actual'")
+                allApplied = false
+            }
         }
+        return activeCount > 0 && allApplied
     }
 
-    fun setMaxFrequency(cluster: Int, maxFreq: String) {
-        runCatching { writeFile(CPU_BASE_PATH + cluster + SCALING_MAX_FREQ, maxFreq) }
+    fun setMaxFrequency(cluster: Int, maxFreq: String): Boolean {
+        val path = CPU_BASE_PATH + cluster + SCALING_MAX_FREQ
+        return runCatching { writeFile(path, maxFreq) }
+            .onFailure { Log.w(TAG, "Failed to write max freq '$maxFreq' to $path", it) }
+            .isSuccess
     }
 
-    fun resetToDefaults() {
-        setGovernor(DEFAULT_GOVERNOR)
+    fun resetToDefaults(): Boolean {
+        var success = setGovernor(DEFAULT_GOVERNOR)
         for (cluster in getClusters()) {
+            if (!isClusterOnline(cluster)) continue
             val maxFrequency = getAvailableFrequencies(cluster.policy)
                 ?.mapNotNull { freq -> freq.toLongOrNull()?.let { it to freq } }
                 ?.maxByOrNull { it.first }
                 ?.second
                 ?: continue
-            setMaxFrequency(cluster.policy, maxFrequency)
+            if (!setMaxFrequency(cluster.policy, maxFrequency)) {
+                success = false
+            }
         }
+        return success
     }
 
     private fun readFile(path: String): String {
